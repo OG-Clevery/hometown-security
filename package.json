@@ -1,0 +1,20 @@
+{
+  "name": "hometown-security",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-cloud, edge-first, deterministic browser security",
+  "scripts": {
+    "build": "pnpm -r --if-present build",
+    "dev": "pnpm --filter @hometown-security/extension dev",
+    "lint": "pnpm -r --if-present lint",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test"
+  },
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=9"
+  },
+  "packageManager": "pnpm@9.0.0"
+}

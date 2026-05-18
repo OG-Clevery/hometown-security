@@ -1,0 +1,130 @@
+# Detection Patterns — Canonical Source
+
+> **This is the security brain.** Every regex pattern, weight, and false-positive note lives here. The heuristics engine consumes this file; no other spec file may define patterns.
+
+---
+
+## Format Contract
+Every entry MUST include:
+- **Pattern** — the regex (TypeScript-compatible, no exotic flags)
+- **Weight** — integer added to the score on match
+- **Provenance** — where this pattern came from (vendor docs, public reference, etc.)
+- **FP risk** — low / medium / high, with notes
+- **Negative cases** — known strings that look similar but must NOT match
+
+---
+
+## API Keys
+
+### Anthropic
+- **Pattern:** `sk-ant-[a-zA-Z0-9_-]{90,}`
+- **Weight:** +5
+- **Provenance:** Anthropic API key format (public docs)
+- **FP risk:** low — `sk-ant-` prefix is distinctive
+- **Negative:** `sk-ant-` as a literal substring without sufficient trailing length
+
+### OpenAI (legacy)
+- **Pattern:** `sk-[a-zA-Z0-9]{48}` — must NOT start with `sk-ant-`, `sk-proj-`, `sk-or-`, `sk_live_`, or `sk_test_`
+- **Weight:** +5
+- **Provenance:** OpenAI API key format
+- **FP risk:** medium — implement with negative lookbehind or ordered alternation so other vendor prefixes are matched first
+- **Negative:** any `sk-` prefix that's part of another vendor format
+
+### OpenAI (project keys)
+- **Pattern:** `sk-proj-[a-zA-Z0-9_-]{20,}`
+- **Weight:** +5
+- **FP risk:** low
+
+### OpenRouter
+- **Pattern:** `sk-or-[a-zA-Z0-9_-]{20,}`
+- **Weight:** +5
+- **FP risk:** low
+
+### AWS Access Key ID
+- **Pattern:** `AKIA[0-9A-Z]{16}`
+- **Weight:** +5
+- **Provenance:** AWS IAM access key format
+- **FP risk:** low
+
+### AWS Secret Access Key (heuristic, lower confidence)
+- **Pattern:** `[a-zA-Z0-9/+=]{40}` within 200 characters of `AKIA` OR the case-insensitive word `aws`
+- **Weight:** +3
+- **FP risk:** high in isolation — only score when the proximity rule is satisfied
+- **Negative:** base64 image data, JWT body segments, arbitrary 40-char hashes
+
+### GitHub PAT / OAuth
+- **Pattern:** `gh[pousr]_[a-zA-Z0-9]{36,}`
+- **Weight:** +5
+- **Provenance:** GitHub token prefix scheme (`ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`)
+- **FP risk:** low
+
+### Stripe Live
+- **Pattern:** `sk_live_[a-zA-Z0-9]{24,}`
+- **Weight:** +5
+- **FP risk:** low
+
+### Stripe Test (EXPLICIT EXCLUSION)
+- **Pattern:** `sk_test_[a-zA-Z0-9]{24,}`
+- **Weight:** **0**
+- **Rationale:** Stripe test keys are designed to be safely shared in docs, examples, and chat. They are NOT a security risk.
+
+### Generic JWT
+- **Pattern:** `eyJ[a-zA-Z0-9_-]+\.eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+`
+- **Weight:** +3
+- **FP risk:** medium — JWTs are commonly shared in dev contexts; weight kept lower to avoid friction
+
+### Generic high-entropy secret (low-confidence catch-all)
+- **Pattern:** assignment-style match: `(api[_-]?key|secret|token|password)\s*[:=]\s*['"]?[a-zA-Z0-9_-]{20,}['"]?` (case-insensitive)
+- **Weight:** +2
+- **FP risk:** medium — covers obvious assignments without overlapping vendor-specific patterns
+
+---
+
+## PII
+
+### Bulk Email List
+- **Pattern:** 5+ matches of `[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-z]{2,}` within a single paste
+- **Weight:** +3 (added once if the count threshold is reached — NOT per email)
+
+### US SSN
+- **Pattern:** `\b\d{3}-\d{2}-\d{4}\b`
+- **Weight:** +5
+- **FP risk:** medium — some phone-number formats can resemble. Word boundary required.
+
+### Credit Card (Luhn-validated)
+- **Pattern:** 13–19 digit run that passes the Luhn checksum
+- **Weight:** +5
+- **FP risk:** low — Luhn validation eliminates most accidental FPs
+
+### US Routing Number
+- **Pattern:** `\b\d{9}\b` near keywords `routing`, `ABA`, `wire`, `transit` (case-insensitive, within 50 chars)
+- **Weight:** +5
+- **FP risk:** medium without proximity rule, low with it
+
+---
+
+## Structural Heuristics
+
+### CSV-like Structure
+- **Pattern:** 5+ consecutive lines where each line has the same comma count (≥2 commas per line)
+- **Weight:** +2
+- **Rationale:** Often indicates bulk customer / data dump
+- **FP risk:** medium — code, config, and legitimate data also use CSV; weight kept low
+
+---
+
+## False-Positive Budget
+
+- **Target:** fewer than 1 in 500 benign pastes triggers the modal
+- **Measurement corpus:** 1000 benign pastes captured from real developer workflows. Test fixtures live alongside `heuristics.test.ts`.
+- **Review cadence:** before any pattern addition, weight change, or threshold adjustment, re-run the FP corpus and verify the rate stays below budget.
+
+---
+
+## Adding New Patterns
+
+1. Add the entry above with all 5 required fields (pattern, weight, provenance, FP risk, negative)
+2. Add at least 1 positive AND 1 negative test case in [testing_heuristics.md](./testing_heuristics.md)
+3. Re-run the FP corpus locally
+4. If FP rate exceeds budget, reduce weight or add a proximity rule
+5. Commit the pattern + tests together in a single PR

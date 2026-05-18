@@ -1,0 +1,7 @@
+{
+  "name": "@hometown-security/mobile",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reserved for future mobile work (Phase 4+)"
+}

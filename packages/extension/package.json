@@ -1,0 +1,7 @@
+{
+  "name": "@hometown-security/extension",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HomeTown Security Chrome MV3 extension (Phase 1 stub — implementation in Phase 2)"
+}
