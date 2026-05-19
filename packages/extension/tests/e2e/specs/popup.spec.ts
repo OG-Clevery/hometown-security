@@ -12,18 +12,10 @@ test.describe('Popup', () => {
     const toggle = page.locator('#enabled-toggle')
     await expect(toggle).toBeChecked()
     await expect(page.locator('#toggle-sub')).toHaveText('Active on protected domains')
-    // Fresh install starts in shadow mode, so status reads "Learning".
-    await expect(page.locator('#status')).toHaveText('Learning')
-  })
-
-  test('after shadow mode ends: status shows "Active"', async ({ ext }) => {
-    await ext.deactivateShadowMode()
-    const page = await ext.openPopup()
     await expect(page.locator('#status')).toHaveText('Active')
   })
 
   test('toggle off updates the status text to Paused', async ({ ext }) => {
-    await ext.deactivateShadowMode()
     const page = await ext.openPopup()
 
     await page.locator('.slider').click()

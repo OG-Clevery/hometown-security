@@ -61,10 +61,6 @@ h1 {
   color: #ff5252;
 }
 
-.status.learning {
-  color: #6a8fd6;
-}
-
 .toggle {
   display: flex;
   gap: 12px;
@@ -128,32 +124,6 @@ input:checked + .slider::before {
 input:focus + .slider {
   outline: 2px solid #2a6df4;
   outline-offset: 2px;
-}
-
-.learning {
-  border: 1px solid #2a2a2a;
-  border-radius: 8px;
-  padding: 12px;
-  background: rgba(106, 143, 214, 0.08);
-}
-
-.learning h2 {
-  margin: 0 0 4px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #cfd9ef;
-}
-
-.learning p {
-  margin: 0 0 12px;
-  font-size: 12px;
-  color: #aaa;
-  line-height: 1.4;
-}
-
-.learning strong {
-  color: #ffffff;
-  font-weight: 600;
 }
 
 .trusted {

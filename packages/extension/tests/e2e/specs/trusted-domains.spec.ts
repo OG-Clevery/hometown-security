@@ -19,10 +19,6 @@ async function dispatchPaste(page: Page, text: string) {
 }
 
 test.describe('Trusted Domains', () => {
-  test.beforeEach(async ({ ext }) => {
-    await ext.deactivateShadowMode()
-  })
-
   test('Trust link in modal advertises the current hostname', async ({ ext }) => {
     const page = await ext.openTestPage()
     await page.waitForTimeout(150)
@@ -45,7 +41,7 @@ test.describe('Trusted Domains', () => {
     await page.getByRole('button', { name: new RegExp(`Trust ${hostname}`) }).click()
 
     // Modal closes, raw text inserted.
-    await expect(page.getByRole('button', { name: 'Sanitize & Paste' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Paste anyway' })).toHaveCount(0)
     const value = await page.locator('#prompt').inputValue()
     expect(value).toContain('sk-ant-')
 
@@ -57,7 +53,7 @@ test.describe('Trusted Domains', () => {
     const page2 = await ext.openTestPage()
     await page2.waitForTimeout(200)
     await dispatchPaste(page2, SECRET)
-    await expect(page2.getByRole('button', { name: 'Sanitize & Paste' })).toHaveCount(0)
+    await expect(page2.getByRole('button', { name: 'Paste anyway' })).toHaveCount(0)
   })
 
   test('Popup lists trusted domains and × removes one', async ({ ext }) => {

@@ -121,19 +121,14 @@ describe('storage', () => {
     expect((await s.getNotificationLog())['stripe.com']).toBe(5000)
   })
 
-  it('default config seeds installedAt, nearMissCount=0, trustedDomains=[]', async () => {
-    const now = 1_700_000_000_000
+  it('default config seeds trustedDomains as an empty array', async () => {
     const s = createStorage(createMemoryAdapter())
-    await s.setConfig(defaultConfig(now))
     const cfg = await s.getConfig()
-    expect(cfg.installedAt).toBe(now)
-    expect(cfg.nearMissCount).toBe(0)
     expect(cfg.trustedDomains).toEqual([])
   })
 
-  it('getConfig backfills missing new fields for legacy records', async () => {
+  it('getConfig backfills trustedDomains for legacy records (pre-allowlist)', async () => {
     const adapter = createMemoryAdapter()
-    // Simulate a pre-shadow-mode stored config (no installedAt etc.)
     await adapter.set('config', {
       schemaVersion: 1,
       protectedDomains: ['stripe.com'],
@@ -143,35 +138,7 @@ describe('storage', () => {
     })
     const s = createStorage(adapter)
     const cfg = await s.getConfig()
-    expect(typeof cfg.installedAt).toBe('number')
-    expect(cfg.nearMissCount).toBe(0)
     expect(cfg.trustedDomains).toEqual([])
-  })
-
-  it('isShadowMode is true within 48h of install and false after', async () => {
-    const t0 = 1_700_000_000_000
-    const s = createStorage(createMemoryAdapter())
-    await s.setConfig(defaultConfig(t0))
-    expect(await s.isShadowMode(t0 + 1_000)).toBe(true)
-    expect(await s.isShadowMode(t0 + 47 * 3600 * 1000)).toBe(true)
-    expect(await s.isShadowMode(t0 + 48 * 3600 * 1000)).toBe(false)
-    expect(await s.isShadowMode(t0 + 49 * 3600 * 1000)).toBe(false)
-  })
-
-  it('deactivateShadowMode pushes installedAt back so isShadowMode is false', async () => {
-    const t0 = 1_700_000_000_000
-    const s = createStorage(createMemoryAdapter())
-    await s.setConfig(defaultConfig(t0))
-    expect(await s.isShadowMode(t0)).toBe(true)
-    await s.deactivateShadowMode(t0)
-    expect(await s.isShadowMode(t0)).toBe(false)
-  })
-
-  it('incrementNearMissCount increments and persists', async () => {
-    const s = createStorage(createMemoryAdapter())
-    expect(await s.incrementNearMissCount()).toBe(1)
-    expect(await s.incrementNearMissCount()).toBe(2)
-    expect((await s.getConfig()).nearMissCount).toBe(2)
   })
 
   it('trusted domain helpers add, check, and remove without duplicates', async () => {

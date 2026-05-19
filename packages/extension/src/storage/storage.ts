@@ -4,7 +4,6 @@ import type {
   ConfigRecord,
   AnomalyRecord
 } from './types'
-import { SHADOW_MODE_DURATION_MS } from './types'
 import { AI_DOMAINS, PROTECTED_DOMAINS } from '../config/domains'
 
 const KEY_FINGERPRINT = 'fingerprint'
@@ -15,15 +14,13 @@ const KEY_NOTIFICATION_LOG = 'notificationLog'
 
 export const CURRENT_SCHEMA_VERSION = 1 as const
 
-export function defaultConfig(now: number = Date.now()): ConfigRecord {
+export function defaultConfig(): ConfigRecord {
   return {
     schemaVersion: 1,
     protectedDomains: [...PROTECTED_DOMAINS],
     aiDomains: [...AI_DOMAINS],
     scoreThreshold: 5,
     enabled: true,
-    installedAt: now,
-    nearMissCount: 0,
     trustedDomains: []
   }
 }
@@ -44,30 +41,19 @@ export function createStorage(adapter: StorageAdapter) {
       const raw = (await adapter.get(KEY_CONFIG)) as
         | Partial<ConfigRecord>
         | undefined
-      const defaults = defaultConfig()
-      if (!raw) {
-        // First read — anchor and persist so installedAt is stable across
-        // future reads (otherwise the 48-hour shadow window would reset on
-        // every call).
-        await adapter.set(KEY_CONFIG, defaults)
-        return defaults
-      }
-      // Backfill additive fields for legacy records (pre-shadow-mode).
-      const merged: ConfigRecord = {
-        ...defaults,
-        ...raw,
-        installedAt: raw.installedAt ?? defaults.installedAt,
-        nearMissCount: raw.nearMissCount ?? 0,
-        trustedDomains: raw.trustedDomains ?? []
-      }
-      if (
-        raw.installedAt === undefined ||
-        raw.nearMissCount === undefined ||
-        raw.trustedDomains === undefined
-      ) {
+      if (!raw) return defaultConfig()
+      // Backfill trustedDomains for legacy records (added in 2026-05 along
+      // with the in-modal "Trust this domain" affordance).
+      if (raw.trustedDomains === undefined) {
+        const merged: ConfigRecord = {
+          ...defaultConfig(),
+          ...raw,
+          trustedDomains: []
+        }
         await adapter.set(KEY_CONFIG, merged)
+        return merged
       }
-      return merged
+      return { ...defaultConfig(), ...raw } as ConfigRecord
     },
     async setConfig(rec: ConfigRecord): Promise<void> {
       await adapter.set(KEY_CONFIG, rec)
@@ -101,19 +87,6 @@ export function createStorage(adapter: StorageAdapter) {
       const log = await api.getNotificationLog()
       log[domain] = now
       await adapter.set(KEY_NOTIFICATION_LOG, log)
-    },
-    async isShadowMode(now: number = Date.now()): Promise<boolean> {
-      const cfg = await api.getConfig()
-      return now - cfg.installedAt < SHADOW_MODE_DURATION_MS
-    },
-    async deactivateShadowMode(now: number = Date.now()): Promise<void> {
-      await api.updateConfig({ installedAt: now - SHADOW_MODE_DURATION_MS })
-    },
-    async incrementNearMissCount(): Promise<number> {
-      const cfg = await api.getConfig()
-      const next = cfg.nearMissCount + 1
-      await api.updateConfig({ nearMissCount: next })
-      return next
     },
     async isTrustedDomain(host: string): Promise<boolean> {
       const cfg = await api.getConfig()

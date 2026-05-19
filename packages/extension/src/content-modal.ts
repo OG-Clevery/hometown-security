@@ -130,12 +130,12 @@ export function showSieveModal(opts: ModalOptions): Promise<ModalChoice> {
       </style>
       <div class="overlay" role="dialog" aria-modal="true" aria-labelledby="hts-title">
         <div class="modal">
-          <h2 id="hts-title">Possible secret detected</h2>
-          <p class="tip">Pasting credentials or PII into AI chats can leak them outside your workspace. Sanitize replaces detected secrets with redacted markers; the rest of your message is preserved.</p>
+          <h2 id="hts-title">This paste may contain secrets</h2>
+          <p class="tip">Paste as-is, or remove sensitive data first. Remove replaces detected secrets with redacted markers; the rest of your message is preserved.</p>
           ${previewBlock}
           <div class="actions">
-            <button class="secondary" data-action="allow">Allow Once</button>
-            <button class="primary" data-action="sanitize">Sanitize &amp; Paste</button>
+            <button class="secondary" data-action="sanitize">Remove sensitive data &amp; paste</button>
+            <button class="primary" data-action="allow">Paste anyway</button>
           </div>
           <button class="trust-link" data-action="trust">Trust ${escapeHtml(opts.hostname)} — never warn here again</button>
         </div>
@@ -148,15 +148,14 @@ export function showSieveModal(opts: ModalOptions): Promise<ModalChoice> {
       resolve(choice)
     }
 
+    // CLAUDE.md §9 friction-minimization: "Paste anyway" is the default action.
+    // Enter (primary) and Escape (escape hatch) both resolve to 'allow' so the
+    // low-friction path requires no decision when the user is confident.
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' || e.key === 'Enter') {
         e.preventDefault()
         e.stopPropagation()
         close('allow')
-      } else if (e.key === 'Enter') {
-        e.preventDefault()
-        e.stopPropagation()
-        close('sanitize')
       }
     }
 
@@ -175,7 +174,7 @@ export function showSieveModal(opts: ModalOptions): Promise<ModalChoice> {
 
     requestAnimationFrame(() => {
       shadow
-        .querySelector<HTMLButtonElement>('[data-action="sanitize"]')
+        .querySelector<HTMLButtonElement>('[data-action="allow"]')
         ?.focus()
     })
   })

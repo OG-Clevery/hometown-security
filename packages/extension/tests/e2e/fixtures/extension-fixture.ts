@@ -12,8 +12,6 @@ const TEST_EXT_ROOT = path.resolve(__dirname, '..', '.test-extension')
 export type ConfigPatch = {
   enabled?: boolean
   scoreThreshold?: number
-  installedAt?: number
-  nearMissCount?: number
   trustedDomains?: string[]
 }
 
@@ -26,8 +24,6 @@ export type ExtHelpers = {
   openPopup(): Promise<Page>
   /** Open the harness test page (content script runs on it). */
   openTestPage(): Promise<Page>
-  /** Convenience: backdate installedAt so Shadow Mode is no longer active. */
-  deactivateShadowMode(): Promise<void>
 }
 
 type Fixtures = {
@@ -165,14 +161,6 @@ export const test = base.extend<Fixtures>({
         await page.goto(testPageUrl)
         await page.waitForLoadState('domcontentloaded')
         return page
-      },
-      async deactivateShadowMode() {
-        // Push installedAt back 49h. The content script listens on
-        // chrome.storage.onChanged, so the in-memory cache updates without
-        // a reload — but tests typically open a fresh page after this anyway.
-        await helpers.patchConfig({
-          installedAt: Date.now() - 49 * 60 * 60 * 1000
-        })
       }
     }
     await use(helpers)

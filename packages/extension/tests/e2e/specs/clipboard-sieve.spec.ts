@@ -22,32 +22,30 @@ function modalButton(page: Page, name: string) {
 
 const SECRET = 'My anthropic key is sk-ant-' + 'a'.repeat(95) + ' please review'
 
-test.describe('Modal UX (post-shadow-mode)', () => {
-  test.beforeEach(async ({ ext }) => {
-    await ext.deactivateShadowMode()
-  })
-
+test.describe('Modal UX', () => {
   test('low-risk paste is allowed through without a modal', async ({ ext }) => {
     const page = await ext.openTestPage()
+    await page.waitForTimeout(150)
     await dispatchPaste(page, 'hello world, this is a benign sentence with no secrets')
-    await expect(modalButton(page, 'Sanitize & Paste')).toHaveCount(0)
+    await expect(modalButton(page, 'Remove sensitive data & paste')).toHaveCount(0)
     const value = await page.locator('#prompt').inputValue()
     // Synthetic dispatched paste does not insert; on real paste the browser
     // would. We only assert the modal didn't appear.
     expect(value).toBe('')
   })
 
-  test('high-risk paste shows the modal with preview, JIT tip, and both buttons', async ({
+  test('high-risk paste shows the modal with preview, tip, and both buttons', async ({
     ext
   }) => {
     const page = await ext.openTestPage()
+    await page.waitForTimeout(150)
     await dispatchPaste(page, SECRET)
 
-    await expect(modalButton(page, 'Sanitize & Paste')).toBeVisible()
-    await expect(modalButton(page, 'Allow Once')).toBeVisible()
-    // JIT tip
+    await expect(modalButton(page, 'Paste anyway')).toBeVisible()
+    await expect(modalButton(page, 'Remove sensitive data & paste')).toBeVisible()
+    // Tip text
     await expect(
-      page.getByText(/Pasting credentials.*AI chats can leak them/i)
+      page.getByText(/Paste as-is, or remove sensitive data first/i)
     ).toBeVisible()
     // Preview block: kind + masked token
     await expect(page.getByText('Anthropic API key', { exact: false })).toBeVisible()
@@ -57,54 +55,62 @@ test.describe('Modal UX (post-shadow-mode)', () => {
     )
   })
 
-  test('Sanitize & Paste is the primary focused button', async ({ ext }) => {
-    const page = await ext.openTestPage()
-    await dispatchPaste(page, SECRET)
-    await expect(modalButton(page, 'Sanitize & Paste')).toBeFocused()
-  })
-
-  test('Sanitize & Paste redacts the secret into the textarea', async ({
+  test('Paste anyway is the primary focused button (low-friction default)', async ({
     ext
   }) => {
     const page = await ext.openTestPage()
+    await page.waitForTimeout(150)
     await dispatchPaste(page, SECRET)
-    await modalButton(page, 'Sanitize & Paste').click()
+    await expect(modalButton(page, 'Paste anyway')).toBeFocused()
+  })
+
+  test('Remove sensitive data & paste redacts the secret into the textarea', async ({
+    ext
+  }) => {
+    const page = await ext.openTestPage()
+    await page.waitForTimeout(150)
+    await dispatchPaste(page, SECRET)
+    await modalButton(page, 'Remove sensitive data & paste').click()
 
     const value = await page.locator('#prompt').inputValue()
     expect(value).toContain('[REDACTED_API_KEY]')
     expect(value).not.toContain('sk-ant-')
   })
 
-  test('Allow Once inserts the raw secret', async ({ ext }) => {
+  test('Paste anyway inserts the raw secret', async ({ ext }) => {
     const page = await ext.openTestPage()
+    await page.waitForTimeout(150)
     await dispatchPaste(page, SECRET)
-    await modalButton(page, 'Allow Once').click()
+    await modalButton(page, 'Paste anyway').click()
 
     const value = await page.locator('#prompt').inputValue()
     expect(value).toContain('sk-ant-')
   })
 
-  test('Enter triggers sanitize (primary action)', async ({ ext }) => {
+  test('Enter triggers Paste anyway (primary action)', async ({ ext }) => {
     const page = await ext.openTestPage()
+    await page.waitForTimeout(150)
     await dispatchPaste(page, SECRET)
-    await expect(modalButton(page, 'Sanitize & Paste')).toBeVisible()
+    await expect(modalButton(page, 'Paste anyway')).toBeVisible()
 
     await page.keyboard.press('Enter')
 
-    await expect(modalButton(page, 'Sanitize & Paste')).toHaveCount(0)
+    await expect(modalButton(page, 'Paste anyway')).toHaveCount(0)
     const value = await page.locator('#prompt').inputValue()
-    expect(value).toContain('[REDACTED_API_KEY]')
-    expect(value).not.toContain('sk-ant-')
+    expect(value).toContain('sk-ant-')
   })
 
-  test('Escape triggers allow once (secondary action)', async ({ ext }) => {
+  test('Escape also triggers Paste anyway (escape hatch matches default)', async ({
+    ext
+  }) => {
     const page = await ext.openTestPage()
+    await page.waitForTimeout(150)
     await dispatchPaste(page, SECRET)
-    await expect(modalButton(page, 'Sanitize & Paste')).toBeVisible()
+    await expect(modalButton(page, 'Paste anyway')).toBeVisible()
 
     await page.keyboard.press('Escape')
 
-    await expect(modalButton(page, 'Sanitize & Paste')).toHaveCount(0)
+    await expect(modalButton(page, 'Paste anyway')).toHaveCount(0)
     const value = await page.locator('#prompt').inputValue()
     expect(value).toContain('sk-ant-')
   })

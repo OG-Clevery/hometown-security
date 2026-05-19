@@ -1,8 +1,8 @@
 // HomeTown Security — Clipboard Sieve content script.
 // Runs on approved AI domains (see manifest.config.ts content_scripts).
-// On paste of a high-risk payload: routes through Shadow Mode (silent
-// observation for the first 48h), Trusted Domains (silent allow), or the
-// Sieve modal. Modal choices: sanitize, allow once, or trust this domain.
+// On paste of a high-risk payload: routes through Trusted Domains (silent
+// allow) or the Sieve modal. Modal choices: sanitize, allow once, or trust
+// this domain.
 
 import { score } from './heuristics/score'
 import { sanitize } from './heuristics/sanitize'
@@ -10,24 +10,21 @@ import { buildPreview } from './heuristics/preview'
 import { riskFromScore } from './risk'
 import { storage } from './storage/storage'
 import { showSieveModal } from './content-modal'
-import { SHADOW_MODE_DURATION_MS } from './storage/types'
 
 // Cache config at top-level so the paste handler can decide whether to
 // preventDefault() synchronously. The cache is refreshed on every
-// chrome.storage change so popup toggles (active protection now,
-// trust-domain additions) propagate without reload.
+// chrome.storage change so popup toggles (enabled, trust-domain additions)
+// propagate without reload.
 type CachedConfig = {
   enabled: boolean
   scoreThreshold: number
   trustedDomains: string[]
-  installedAt: number
 }
 
 let cache: CachedConfig = {
   enabled: true,
   scoreThreshold: 5,
-  trustedDomains: [],
-  installedAt: Date.now()
+  trustedDomains: []
 }
 
 void (async () => {
@@ -36,8 +33,7 @@ void (async () => {
     cache = {
       enabled: cfg.enabled,
       scoreThreshold: cfg.scoreThreshold,
-      trustedDomains: cfg.trustedDomains,
-      installedAt: cfg.installedAt
+      trustedDomains: cfg.trustedDomains
     }
   } catch {
     /* keep defaults */
@@ -51,8 +47,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   cache = {
     enabled: next.enabled ?? cache.enabled,
     scoreThreshold: next.scoreThreshold ?? cache.scoreThreshold,
-    trustedDomains: next.trustedDomains ?? cache.trustedDomains,
-    installedAt: next.installedAt ?? cache.installedAt
+    trustedDomains: next.trustedDomains ?? cache.trustedDomains
   }
 })
 
@@ -68,11 +63,6 @@ document.addEventListener(
 
     const hostname = location.hostname
     if (cache.trustedDomains.includes(hostname)) return
-
-    if (Date.now() - cache.installedAt < SHADOW_MODE_DURATION_MS) {
-      void storage.incrementNearMissCount()
-      return
-    }
 
     event.preventDefault()
     event.stopPropagation()
