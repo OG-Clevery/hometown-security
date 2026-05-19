@@ -69,5 +69,6 @@ Allowed:
 - `storage`
 - `tabs`
 - `webNavigation`
+- `notifications` (founder-approved 2026-05-18 for Session Anchor stable-mismatch signaling only — see `session_anchor.md` Decision Logic and `.claude/rules/extension.md` §Notification Discipline)
 
 Any addition requires founder approval (see CLAUDE.md §10).

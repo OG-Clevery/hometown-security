@@ -1,8 +1,15 @@
 # Extension Rules — HomeTown Security
 
 - Must follow Manifest V3 constraints strictly
-- Only allowed permissions: `storage`, `tabs`, `webNavigation`
+- Only allowed permissions: `storage`, `tabs`, `webNavigation`, `notifications`
 - No additional permissions without explicit founder approval
+
+## Notification Discipline
+- `chrome.notifications.create` may fire ONLY on stable-signal mismatch in the Session Anchor flow
+- Never on soft drift (fuzzy-drift)
+- Never on first-run anchoring
+- Never on clipboard / paste activity
+- Body text must be non-alarmist and short (CLAUDE.md §9)
 
 ## Performance
 - No polling loops

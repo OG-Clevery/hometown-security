@@ -102,6 +102,7 @@ Claude MUST halt and request approval before:
    - `storage`
    - `tabs`
    - `webNavigation`
+   - `notifications` (approved 2026-05-18 for Session Anchor anomaly signaling — high-confidence stable-signal mismatch only; never on soft drift, paste events, or clipboard activity)
 4. Adding remote code execution, `eval`, or CDN runtime dependencies
 5. Introducing AI/ML inference (deterministic logic only)
 

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { createStorage, defaultConfig } from './storage'
 import { createMemoryAdapter } from './memory-adapter'
-import type { FingerprintRecord } from './types'
+import type { FingerprintRecord, AnomalyRecord } from './types'
 
 function sampleFingerprint(): FingerprintRecord {
   return {
@@ -67,5 +67,31 @@ describe('storage', () => {
     await s.updateConfig({ enabled: false })
     expect(await s.getFingerprint()).toEqual(rec)
     expect((await s.getConfig()).enabled).toBe(false)
+  })
+
+  it('returns null when anomaly is unset', async () => {
+    const s = createStorage(createMemoryAdapter())
+    expect(await s.getAnomaly()).toBe(null)
+  })
+
+  it('persists and clears anomaly records', async () => {
+    const s = createStorage(createMemoryAdapter())
+    const anomaly: AnomalyRecord = {
+      schemaVersion: 1,
+      detectedAt: 1000,
+      fromFingerprintHash: 'sha256:prev',
+      severity: 'stable-mismatch'
+    }
+    await s.setAnomaly(anomaly)
+    expect(await s.getAnomaly()).toEqual(anomaly)
+    await s.clearAnomaly()
+    expect(await s.getAnomaly()).toBe(null)
+  })
+
+  it('persists and retrieves cached audio context hash', async () => {
+    const s = createStorage(createMemoryAdapter())
+    expect(await s.getCachedAudioContextHash()).toBe(null)
+    await s.setCachedAudioContextHash('sha256:audio')
+    expect(await s.getCachedAudioContextHash()).toBe('sha256:audio')
   })
 })

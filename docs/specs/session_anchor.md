@@ -69,17 +69,18 @@ It must NOT reference `navigator`, `window`, `chrome`, or any other runtime glob
 
 ## Decision Logic (on protected-domain navigation)
 
-1. Compute current fingerprint
-2. Load stored fingerprint from `chrome.storage.local`
+1. Compute current fingerprint (content script on protected domain)
+2. Send to background; background loads stored fingerprint from `chrome.storage.local`
 3. Compare:
-   - **No stored fingerprint** → store current, no warning (first-run anchor)
-   - **Stable match + semi-stable within threshold** → silent pass
-   - **Stable match + semi-stable outside threshold** → log ephemerally, no UI
-   - **Stable signals differ** → show "Unexpected device profile" modal:
-     - `[ Continue ]` (default — also re-anchors the fingerprint to current)
-     - `[ Re-verify on trusted device first ]` (user-initiated lockdown — does not block navigation, just dismisses)
 
-**We NEVER block navigation.** UX trust > aggressive enforcement (per CLAUDE.md §9).
+| Reason | Surface |
+|---|---|
+| `first-run` (no stored fingerprint) | Store current, no UI, no signal |
+| `match` (stable + semi-stable within threshold) | Silent pass; clear any prior anomaly state |
+| `fuzzy-drift` (stable match + semi-stable outside threshold) — **Tier 2 soft anomaly** | Persist anomaly to storage with `severity: 'fuzzy-drift'`. **No notification, no badge.** Visible only if user opens the popup. |
+| `stable-mismatch` (stable signals differ) — **Tier 1 high-confidence anomaly** | Persist anomaly with `severity: 'stable-mismatch'`. Fire `chrome.notifications.create()` (non-blocking, user-dismissable). Set `chrome.action.setBadgeText('!')` + red. Popup renders the device-profile modal: `[ Continue ]` (default, re-anchors) / `[ Re-verify on trusted device first ]` (dismisses without re-anchor). |
+
+**We NEVER block navigation.** UX trust > aggressive enforcement (per CLAUDE.md §9). The two-tier signaling ensures notifications are scarce and meaningful.
 
 ---
 

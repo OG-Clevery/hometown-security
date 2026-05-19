@@ -42,6 +42,15 @@ export type ConfigRecord = {
   enabled: boolean
 }
 
+export type AnomalySeverity = 'stable-mismatch' | 'fuzzy-drift'
+
+export type AnomalyRecord = {
+  schemaVersion: SchemaVersion
+  detectedAt: number
+  fromFingerprintHash: string
+  severity: AnomalySeverity
+}
+
 export type StorageAdapter = {
   get(key: string): Promise<unknown | undefined>
   set(key: string, value: unknown): Promise<void>

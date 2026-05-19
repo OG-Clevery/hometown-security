@@ -1,12 +1,15 @@
 import type {
   StorageAdapter,
   FingerprintRecord,
-  ConfigRecord
+  ConfigRecord,
+  AnomalyRecord
 } from './types'
 import { AI_DOMAINS, PROTECTED_DOMAINS } from '../config/domains'
 
 const KEY_FINGERPRINT = 'fingerprint'
 const KEY_CONFIG = 'config'
+const KEY_ANOMALY = 'anomaly'
+const KEY_CACHED_AUDIO = 'cachedAudioContextHash'
 
 export const CURRENT_SCHEMA_VERSION = 1 as const
 
@@ -39,6 +42,23 @@ export function createStorage(adapter: StorageAdapter) {
     async updateConfig(partial: Partial<ConfigRecord>): Promise<void> {
       const current = await api.getConfig()
       await api.setConfig({ ...current, ...partial })
+    },
+    async getAnomaly(): Promise<AnomalyRecord | null> {
+      const raw = await adapter.get(KEY_ANOMALY)
+      return (raw as AnomalyRecord | undefined) ?? null
+    },
+    async setAnomaly(rec: AnomalyRecord): Promise<void> {
+      await adapter.set(KEY_ANOMALY, rec)
+    },
+    async clearAnomaly(): Promise<void> {
+      await adapter.set(KEY_ANOMALY, null)
+    },
+    async getCachedAudioContextHash(): Promise<string | null> {
+      const raw = await adapter.get(KEY_CACHED_AUDIO)
+      return (raw as string | undefined) ?? null
+    },
+    async setCachedAudioContextHash(hash: string): Promise<void> {
+      await adapter.set(KEY_CACHED_AUDIO, hash)
     }
   }
   return api
