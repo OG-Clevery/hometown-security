@@ -32,6 +32,9 @@ export function createStorage(adapter: StorageAdapter) {
     async setFingerprint(rec: FingerprintRecord): Promise<void> {
       await adapter.set(KEY_FINGERPRINT, rec)
     },
+    async clearFingerprint(): Promise<void> {
+      await adapter.set(KEY_FINGERPRINT, null)
+    },
     async getConfig(): Promise<ConfigRecord> {
       const raw = await adapter.get(KEY_CONFIG)
       return (raw as ConfigRecord | undefined) ?? defaultConfig()

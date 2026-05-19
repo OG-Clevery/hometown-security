@@ -94,4 +94,12 @@ describe('storage', () => {
     await s.setCachedAudioContextHash('sha256:audio')
     expect(await s.getCachedAudioContextHash()).toBe('sha256:audio')
   })
+
+  it('clearFingerprint resets stored fingerprint to null (next visit re-anchors)', async () => {
+    const s = createStorage(createMemoryAdapter())
+    await s.setFingerprint(sampleFingerprint())
+    expect(await s.getFingerprint()).not.toBe(null)
+    await s.clearFingerprint()
+    expect(await s.getFingerprint()).toBe(null)
+  })
 })
