@@ -10,6 +10,7 @@ const KEY_FINGERPRINT = 'fingerprint'
 const KEY_CONFIG = 'config'
 const KEY_ANOMALY = 'anomaly'
 const KEY_CACHED_AUDIO = 'cachedAudioContextHash'
+const KEY_NOTIFICATION_LOG = 'notificationLog'
 
 export const CURRENT_SCHEMA_VERSION = 1 as const
 
@@ -62,6 +63,15 @@ export function createStorage(adapter: StorageAdapter) {
     },
     async setCachedAudioContextHash(hash: string): Promise<void> {
       await adapter.set(KEY_CACHED_AUDIO, hash)
+    },
+    async getNotificationLog(): Promise<Record<string, number>> {
+      const raw = await adapter.get(KEY_NOTIFICATION_LOG)
+      return (raw as Record<string, number> | undefined) ?? {}
+    },
+    async recordNotificationFire(domain: string, now: number = Date.now()): Promise<void> {
+      const log = await api.getNotificationLog()
+      log[domain] = now
+      await adapter.set(KEY_NOTIFICATION_LOG, log)
     }
   }
   return api

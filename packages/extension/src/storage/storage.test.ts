@@ -102,4 +102,22 @@ describe('storage', () => {
     await s.clearFingerprint()
     expect(await s.getFingerprint()).toBe(null)
   })
+
+  it('notification log starts empty and records per-domain timestamps', async () => {
+    const s = createStorage(createMemoryAdapter())
+    expect(await s.getNotificationLog()).toEqual({})
+    await s.recordNotificationFire('stripe.com', 1000)
+    await s.recordNotificationFire('mail.google.com', 2000)
+    expect(await s.getNotificationLog()).toEqual({
+      'stripe.com': 1000,
+      'mail.google.com': 2000
+    })
+  })
+
+  it('recordNotificationFire overwrites prior timestamp for the same domain', async () => {
+    const s = createStorage(createMemoryAdapter())
+    await s.recordNotificationFire('stripe.com', 1000)
+    await s.recordNotificationFire('stripe.com', 5000)
+    expect((await s.getNotificationLog())['stripe.com']).toBe(5000)
+  })
 })

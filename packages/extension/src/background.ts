@@ -4,6 +4,7 @@
 
 import { compareFingerprints } from './fingerprint/compare'
 import { riskFromFingerprint } from './risk'
+import { canFireWithinWindow } from './risk/rate-limit'
 import { storage } from './storage/storage'
 import type { FingerprintRecord, AnomalySeverity } from './storage/types'
 
@@ -34,13 +35,23 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     return true
   }
   if (msg?.type === 'fingerprint-collected') {
-    void handleFingerprint(msg.fingerprint as FingerprintRecord)
+    const url = _sender.url ?? _sender.tab?.url ?? ''
+    let domain = 'unknown'
+    try {
+      if (url) domain = new URL(url).hostname
+    } catch {
+      /* leave as 'unknown' */
+    }
+    void handleFingerprint(msg.fingerprint as FingerprintRecord, domain)
     return false
   }
   return false
 })
 
-async function handleFingerprint(current: FingerprintRecord): Promise<void> {
+async function handleFingerprint(
+  current: FingerprintRecord,
+  domain: string
+): Promise<void> {
   await storage.setCachedAudioContextHash(
     current.fingerprint.semiStable.audioContextHash
   )
@@ -72,7 +83,16 @@ async function handleFingerprint(current: FingerprintRecord): Promise<void> {
   const level = riskFromFingerprint(result)
   if (level === 'high') {
     await setAnomalyBadge()
-    await fireAnomalyNotification()
+    // Per-domain rate limit. Badge stays visible regardless (a persistent
+    // surface), but chrome.notifications.create suppresses repeated fires
+    // within the window so multi-tab / cross-protected-domain sessions
+    // don't spam the OS notification center.
+    const log = await storage.getNotificationLog()
+    const now = Date.now()
+    if (canFireWithinWindow(log[domain], now)) {
+      await fireAnomalyNotification()
+      await storage.recordNotificationFire(domain, now)
+    }
   }
 }
 
