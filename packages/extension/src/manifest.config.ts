@@ -29,5 +29,14 @@ export default defineManifest({
   action: {
     default_popup: 'src/popup/index.html',
     default_title: 'HomeTown Security'
+  },
+  // Hard-enforce the zero-cloud privacy contract (CLAUDE.md §1, §5):
+  // - connect-src 'none' blocks all outbound fetch / XHR / WebSocket / EventSource
+  //   from extension pages (popup, options, background) at the browser layer.
+  // - object-src 'none' eliminates legacy plugin attack surface.
+  // - default-src 'self' restricts everything else to bundled assets.
+  // MV3 also forbids 'unsafe-eval'/'unsafe-inline' by default, so we don't repeat.
+  content_security_policy: {
+    extension_pages: "default-src 'self'; connect-src 'none'; object-src 'none'"
   }
 })
