@@ -5,9 +5,16 @@ Zero-cloud, edge-first, deterministic browser security.
 > **Codename:** Vanguard (internal engine)
 
 ## Status
-- ✅ Phase 1 — monorepo scaffold + spec system (current)
-- ⏳ Phase 2 — extension MVP (Session Anchor + Clipboard Sieve + Popup UI)
+- ✅ Phase 1 — monorepo scaffold + spec system
+- ✅ Phase 2 — extension MVP (Session Anchor + Clipboard Sieve + Popup UI)
 - ⏳ Phase 3 — Rust daemon (gated by founder approval)
+
+## Phase 2 verification
+- 65 unit tests passing (F1–F9 fingerprint, H1–H13 heuristics, S1–S10 sanitization, plus storage/migration/similarity coverage)
+- Bundle: ~17 KB across background, content, content-anchor, popup
+- Manifest permissions: `storage`, `tabs`, `webNavigation`, `notifications`
+- No host_permissions wildcard; content scripts scoped to canonical domain lists
+- Verify: `pnpm verify && pnpm build`
 
 ## Structure
 ```
