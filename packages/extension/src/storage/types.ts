@@ -40,6 +40,14 @@ export type ConfigRecord = {
   aiDomains: string[]
   scoreThreshold: number
   enabled: boolean
+  trustedDomains: string[]
+}
+
+export type ShadowModeRecord = {
+  schemaVersion: SchemaVersion
+  active: boolean
+  expiresAt: number
+  nearMissCount: number
 }
 
 export type AnomalySeverity = 'stable-mismatch' | 'fuzzy-drift'

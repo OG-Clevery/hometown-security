@@ -2,7 +2,8 @@ import type {
   StorageAdapter,
   FingerprintRecord,
   ConfigRecord,
-  AnomalyRecord
+  AnomalyRecord,
+  ShadowModeRecord
 } from './types'
 import { AI_DOMAINS, PROTECTED_DOMAINS } from '../config/domains'
 
@@ -11,6 +12,7 @@ const KEY_CONFIG = 'config'
 const KEY_ANOMALY = 'anomaly'
 const KEY_CACHED_AUDIO = 'cachedAudioContextHash'
 const KEY_NOTIFICATION_LOG = 'notificationLog'
+const KEY_SHADOW_MODE = 'shadowMode'
 
 export const CURRENT_SCHEMA_VERSION = 1 as const
 
@@ -20,7 +22,8 @@ export function defaultConfig(): ConfigRecord {
     protectedDomains: [...PROTECTED_DOMAINS],
     aiDomains: [...AI_DOMAINS],
     scoreThreshold: 5,
-    enabled: true
+    enabled: true,
+    trustedDomains: []
   }
 }
 
@@ -38,7 +41,8 @@ export function createStorage(adapter: StorageAdapter) {
     },
     async getConfig(): Promise<ConfigRecord> {
       const raw = await adapter.get(KEY_CONFIG)
-      return (raw as ConfigRecord | undefined) ?? defaultConfig()
+      if (!raw) return defaultConfig()
+      return { ...defaultConfig(), ...(raw as ConfigRecord) }
     },
     async setConfig(rec: ConfigRecord): Promise<void> {
       await adapter.set(KEY_CONFIG, rec)
@@ -72,6 +76,36 @@ export function createStorage(adapter: StorageAdapter) {
       const log = await api.getNotificationLog()
       log[domain] = now
       await adapter.set(KEY_NOTIFICATION_LOG, log)
+    },
+    async addTrustedDomain(hostname: string): Promise<void> {
+      const config = await api.getConfig()
+      if (!config.trustedDomains.includes(hostname)) {
+        await api.setConfig({ ...config, trustedDomains: [...config.trustedDomains, hostname] })
+      }
+    },
+    async removeTrustedDomain(hostname: string): Promise<void> {
+      const config = await api.getConfig()
+      await api.setConfig({
+        ...config,
+        trustedDomains: config.trustedDomains.filter((d) => d !== hostname)
+      })
+    },
+    async getShadowMode(): Promise<ShadowModeRecord | null> {
+      const raw = await adapter.get(KEY_SHADOW_MODE)
+      return (raw as ShadowModeRecord | undefined) ?? null
+    },
+    async setShadowMode(rec: ShadowModeRecord): Promise<void> {
+      await adapter.set(KEY_SHADOW_MODE, rec)
+    },
+    async incrementShadowNearMiss(): Promise<void> {
+      const rec = await api.getShadowMode()
+      if (!rec) return
+      await api.setShadowMode({ ...rec, nearMissCount: rec.nearMissCount + 1 })
+    },
+    async deactivateShadowMode(): Promise<void> {
+      const rec = await api.getShadowMode()
+      if (!rec) return
+      await api.setShadowMode({ ...rec, active: false })
     }
   }
   return api

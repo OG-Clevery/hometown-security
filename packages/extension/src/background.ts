@@ -15,8 +15,20 @@ const BADGE_COLOR_ANOMALY = '#cc0000'
 const NOTIFICATION_ICON_DATA_URI =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAH0lEQVR42mNgYGD4z0AswK4SAtCNHFUwqmBUwagCQgUACzwBLW4KCM4AAAAASUVORK5CYII='
 
-chrome.runtime.onInstalled.addListener(() => {
-  console.info('[HomeTown Security] installed')
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  if (reason === 'install') {
+    void (async () => {
+      const existing = await storage.getShadowMode()
+      if (!existing) {
+        await storage.setShadowMode({
+          schemaVersion: 1,
+          active: true,
+          expiresAt: Date.now() + 172_800_000,
+          nearMissCount: 0
+        })
+      }
+    })()
+  }
 })
 
 // webNavigation kept registered to satisfy MV3 rehydration discipline.
@@ -31,6 +43,17 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     void (async () => {
       const audioContextHash = await storage.getCachedAudioContextHash()
       sendResponse({ audioContextHash: audioContextHash ?? undefined })
+    })()
+    return true
+  }
+  if (msg?.type === 'DEACTIVATE_SHADOW_MODE') {
+    void storage.deactivateShadowMode()
+    return false
+  }
+  if (msg?.type === 'ADD_TRUSTED_DOMAIN') {
+    void (async () => {
+      await storage.addTrustedDomain(msg.hostname as string)
+      sendResponse({ ok: true })
     })()
     return true
   }

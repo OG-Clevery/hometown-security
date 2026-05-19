@@ -24,6 +24,14 @@
         </div>
       </section>
 
+      <section class="shadow-mode" id="shadow-section" hidden>
+        <h2>Learning Mode</h2>
+        <p id="shadow-count">Watching for risky pastes before activating protection.</p>
+        <div class="actions">
+          <button class="primary" id="activate-btn">Enable Active Protection Now</button>
+        </div>
+      </section>
+
       <section class="anomaly" id="anomaly-section" hidden>
         <h2>Unexpected device profile</h2>
         <p>Your device signature doesn't match the anchored profile.</p>
@@ -33,6 +41,11 @@
             Re-verify on trusted device first
           </button>
         </div>
+      </section>
+
+      <section class="trusted-domains" id="trusted-section" hidden>
+        <h2>Trusted Domains</h2>
+        <ul id="trusted-list"></ul>
       </section>
     </main>
     <script type="module" src="./popup.ts"></script>

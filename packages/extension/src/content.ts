@@ -11,12 +11,23 @@ import { showSieveModal } from './content-modal'
 
 let scoreThreshold = 5
 let enabled = true
+let trustedDomains: string[] = []
+let shadowActive = false
+let shadowExpiresAt = 0
 
 void (async () => {
   try {
-    const config = await storage.getConfig()
+    const [config, shadow] = await Promise.all([
+      storage.getConfig(),
+      storage.getShadowMode()
+    ])
     scoreThreshold = config.scoreThreshold
     enabled = config.enabled
+    trustedDomains = config.trustedDomains
+    if (shadow) {
+      shadowActive = shadow.active
+      shadowExpiresAt = shadow.expiresAt
+    }
   } catch {
     /* keep defaults */
   }
@@ -25,18 +36,45 @@ void (async () => {
 document.addEventListener(
   'paste',
   (event: ClipboardEvent) => {
+    const now = Date.now()
+
+    if (shadowActive) {
+      if (now < shadowExpiresAt) {
+        void storage.incrementShadowNearMiss()
+        return
+      }
+      shadowActive = false
+      void chrome.runtime.sendMessage({ type: 'DEACTIVATE_SHADOW_MODE' })
+    }
+
     if (!enabled) return
+    if (trustedDomains.includes(window.location.hostname)) return
+
     const text = event.clipboardData?.getData('text/plain')
     if (!text) return
 
-    const level = riskFromScore(score(text), scoreThreshold)
+    const { total, matched } = score(text)
+    const level = riskFromScore(total, scoreThreshold)
     if (level === 'low') return
 
     event.preventDefault()
     event.stopPropagation()
     const target = event.target as HTMLElement | null
 
-    void showSieveModal().then((choice) => {
+    void showSieveModal({
+      text,
+      matchedIds: matched,
+      hostname: window.location.hostname
+    }).then((choice) => {
+      if (choice === 'trust') {
+        void chrome.runtime.sendMessage({
+          type: 'ADD_TRUSTED_DOMAIN',
+          hostname: window.location.hostname
+        })
+        trustedDomains = [...trustedDomains, window.location.hostname]
+        if (target) insertText(target, text)
+        return
+      }
       const finalText = choice === 'sanitize' ? sanitize(text) : text
       if (target) insertText(target, finalText)
     })
