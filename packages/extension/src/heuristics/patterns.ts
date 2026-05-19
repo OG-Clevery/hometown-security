@@ -4,6 +4,8 @@
 // vendor prefixes. Scoring itself is additive — priority does not affect
 // the final score, only iteration order and audit-readability.
 
+import { luhnValid } from './luhn'
+
 export type Pattern = {
   id: string
   priority: number
@@ -13,21 +15,6 @@ export type Pattern = {
 
 function countMatches(text: string, regex: RegExp): number {
   return text.match(regex)?.length ?? 0
-}
-
-function luhnValid(num: string): boolean {
-  let sum = 0
-  let alt = false
-  for (let i = num.length - 1; i >= 0; i--) {
-    let n = parseInt(num[i], 10)
-    if (alt) {
-      n *= 2
-      if (n > 9) n -= 9
-    }
-    sum += n
-    alt = !alt
-  }
-  return sum % 10 === 0
 }
 
 function isCsvLike(text: string): boolean {
