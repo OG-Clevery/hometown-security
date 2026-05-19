@@ -22,8 +22,9 @@
 - Run extension dev: `cd packages/extension && pnpm dev`
 - Build daemon: `cd packages/daemon && cargo build`
 - Lint + format: `pnpm lint && cargo fmt`
-- Run tests: `pnpm test`
-- Verify (typecheck + lint + test): `pnpm verify`
+- Run unit tests: `pnpm test`
+- Run E2E tests (Playwright): `pnpm test:e2e` (auto-builds the extension first)
+- Verify (typecheck + lint + unit + E2E): `pnpm verify`
 
 ---
 
