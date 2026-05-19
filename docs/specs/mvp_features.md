@@ -35,6 +35,10 @@ Minimal, high-trust interface.
 - No dashboards, no analytics, no noisy metrics
 - Clean first-run diagnostic toast: "Workspace secured — X business domains now protected."
 
+See [ux_philosophy.md](./ux_philosophy.md) for the binding UX discipline
+(silent-until-necessary, AMBIGUOUS-never-triggers-UI, explicit non-build
+list) that future features must respect.
+
 ---
 
 ## MVP Constraints

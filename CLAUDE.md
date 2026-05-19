@@ -83,6 +83,7 @@
 - White typography (Satoshi / Cabinet Grotesk / system sans-serif fallback)
 - Lime green ONLY for verified security states
 - UX must be calm, minimal, non-alarmist
+- See [docs/specs/ux_philosophy.md](./docs/specs/ux_philosophy.md) for the binding non-build list, the AMBIGUOUS-never-triggers-UI invariant, and the drift watchlist that prevents Norton-style noise creep
 
 ---
 
