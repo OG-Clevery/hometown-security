@@ -12,9 +12,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # Version sourced from package.json#packageManager (single source of truth);
+      # pnpm/action-setup@v6 errors if both are set.
       - uses: pnpm/action-setup@v6
-        with:
-          version: 9
 
       - uses: actions/setup-node@v6
         with:
