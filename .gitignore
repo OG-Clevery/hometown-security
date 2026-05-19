@@ -38,3 +38,4 @@ desktop.ini
 # Test coverage
 coverage/
 .nyc_output/
+.playwright-mcp/

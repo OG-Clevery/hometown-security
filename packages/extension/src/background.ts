@@ -3,6 +3,7 @@
 // rehydration discipline (CLAUDE.md §4, .claude/rules/extension.md).
 
 import { compareFingerprints } from './fingerprint/compare'
+import { riskFromFingerprint } from './risk'
 import { storage } from './storage/storage'
 import type { FingerprintRecord, AnomalySeverity } from './storage/types'
 
@@ -50,22 +51,28 @@ async function handleFingerprint(current: FingerprintRecord): Promise<void> {
     current.fingerprint
   )
 
-  switch (result.reason) {
-    case 'first-run':
-      await storage.setFingerprint(current)
-      await clearAnomalySurface()
-      return
-    case 'match':
-      await clearAnomalySurface()
-      return
-    case 'fuzzy-drift':
-      await persistAnomaly(stored?.hash ?? '', 'fuzzy-drift')
-      return
-    case 'stable-mismatch':
-      await persistAnomaly(stored?.hash ?? '', 'stable-mismatch')
-      await setAnomalyBadge()
-      await fireAnomalyNotification()
-      return
+  // Control flow (storage decisions) is driven by result.reason — these are
+  // fingerprint-specific transitions, not general risk decisions.
+  if (result.reason === 'first-run') {
+    await storage.setFingerprint(current)
+    await clearAnomalySurface()
+    return
+  }
+  if (result.reason === 'match') {
+    await clearAnomalySurface()
+    return
+  }
+
+  // Anomaly path: persist with the right severity, then surface UI based on
+  // the unified risk level. Mapping invariants (CLAUDE.md §10): only HIGH
+  // fires chrome.notifications, and only from this fingerprint code path.
+  const severity = result.reason satisfies AnomalySeverity
+  await persistAnomaly(stored?.hash ?? '', severity)
+
+  const level = riskFromFingerprint(result)
+  if (level === 'high') {
+    await setAnomalyBadge()
+    await fireAnomalyNotification()
   }
 }
 

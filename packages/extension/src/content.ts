@@ -5,6 +5,7 @@
 
 import { score } from './heuristics/score'
 import { sanitize } from './heuristics/sanitize'
+import { riskFromScore } from './risk'
 import { storage } from './storage/storage'
 import { showSieveModal } from './content-modal'
 
@@ -28,8 +29,8 @@ document.addEventListener(
     const text = event.clipboardData?.getData('text/plain')
     if (!text) return
 
-    const s = score(text)
-    if (s < scoreThreshold) return
+    const level = riskFromScore(score(text), scoreThreshold)
+    if (level === 'low') return
 
     event.preventDefault()
     event.stopPropagation()
