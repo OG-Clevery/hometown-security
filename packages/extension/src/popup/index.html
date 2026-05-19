@@ -13,6 +13,21 @@
         <p class="status" id="status">·</p>
       </header>
 
+      <section class="learning" id="learning-section" hidden>
+        <h2>Learning Mode</h2>
+        <p>
+          Quietly observing for 48 hours so you can paste freely. We've flagged
+          <strong id="near-miss-count">0</strong>
+          <span id="near-miss-noun">events</span>
+          that would have prompted you under active protection.
+        </p>
+        <div class="actions">
+          <button class="primary" id="activate-now-btn">
+            Enable Active Protection Now
+          </button>
+        </div>
+      </section>
+
       <section class="toggle">
         <label class="switch">
           <input type="checkbox" id="enabled-toggle" />
@@ -22,6 +37,11 @@
           <div class="toggle-label">Secure My Workspace</div>
           <div class="toggle-sub" id="toggle-sub">Active on protected domains</div>
         </div>
+      </section>
+
+      <section class="trusted" id="trusted-section" hidden>
+        <h2>Trusted domains</h2>
+        <ul id="trusted-list"></ul>
       </section>
 
       <section class="anomaly" id="anomaly-section" hidden>

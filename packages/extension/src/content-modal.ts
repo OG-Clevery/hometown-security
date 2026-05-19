@@ -1,10 +1,18 @@
 // Shadow DOM modal for the Clipboard Sieve. CSP-safe (no inline scripts,
-// no external assets, all styles inline within the shadow root). The host
-// uses a closed shadow root for page-script isolation.
+// no external assets, all styles inline within the shadow root). Open mode
+// keeps the root inspectable for E2E tests; closed mode doesn't add a real
+// security boundary because the host page can already see/remove the host node.
 
-export type ModalChoice = 'continue' | 'sanitize'
+import type { Preview } from './heuristics/preview'
 
-export function showSieveModal(): Promise<ModalChoice> {
+export type ModalChoice = 'sanitize' | 'allow' | 'trust'
+
+export type ModalOptions = {
+  hostname: string
+  preview: Preview | null
+}
+
+export function showSieveModal(opts: ModalOptions): Promise<ModalChoice> {
   return new Promise((resolve) => {
     const host = document.createElement('div')
     host.setAttribute('data-hometown-security-modal', '')
@@ -13,7 +21,17 @@ export function showSieveModal(): Promise<ModalChoice> {
     host.style.zIndex = '2147483647'
     host.style.inset = '0'
 
-    const shadow = host.attachShadow({ mode: 'closed' })
+    const shadow = host.attachShadow({ mode: 'open' })
+
+    const previewBlock = opts.preview
+      ? `
+        <div class="preview" role="status" aria-label="detected secret preview">
+          <span class="preview-kind">${escapeHtml(opts.preview.kind)}</span>
+          <code class="preview-token">${escapeHtml(opts.preview.masked)}</code>
+        </div>
+      `
+      : ''
+
     shadow.innerHTML = `
       <style>
         :host { all: initial; }
@@ -32,7 +50,8 @@ export function showSieveModal(): Promise<ModalChoice> {
           border: 1px solid #2a2a2a;
           border-radius: 8px;
           padding: 24px;
-          max-width: 420px;
+          width: 460px;
+          max-width: 92vw;
           box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
         }
         h2 {
@@ -41,16 +60,39 @@ export function showSieveModal(): Promise<ModalChoice> {
           font-weight: 600;
           letter-spacing: -0.01em;
         }
-        p {
-          margin: 0 0 16px;
+        .tip {
+          margin: 0 0 12px;
           color: #aaa;
           font-size: 13px;
-          line-height: 1.4;
+          line-height: 1.45;
+        }
+        .preview {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          margin: 0 0 16px;
+          padding: 10px 12px;
+          background: #141414;
+          border: 1px solid #2a2a2a;
+          border-radius: 6px;
+        }
+        .preview-kind {
+          font-size: 11px;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          color: #888;
+        }
+        .preview-token {
+          font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+          font-size: 13px;
+          color: #ffffff;
+          word-break: break-all;
         }
         .actions {
           display: flex;
           gap: 8px;
           justify-content: flex-end;
+          margin-bottom: 12px;
         }
         button {
           padding: 8px 16px;
@@ -71,44 +113,79 @@ export function showSieveModal(): Promise<ModalChoice> {
           border: 1px solid #2a2a2a;
         }
         button:focus { outline: 2px solid #2a6df4; outline-offset: 2px; }
+        .trust-link {
+          display: block;
+          margin: 0;
+          padding: 6px 0 0;
+          background: none;
+          border: none;
+          border-top: 1px solid #1f1f1f;
+          color: #6a8fd6;
+          font-size: 12px;
+          text-align: left;
+          cursor: pointer;
+          width: 100%;
+        }
+        .trust-link:hover { color: #8eaee6; }
       </style>
-      <div class="overlay" role="dialog" aria-modal="true">
+      <div class="overlay" role="dialog" aria-modal="true" aria-labelledby="hts-title">
         <div class="modal">
-          <h2>Heads up — this paste may contain sensitive data</h2>
-          <p>Continue to paste as-is, or sanitize to redact secrets first.</p>
+          <h2 id="hts-title">Possible secret detected</h2>
+          <p class="tip">Pasting credentials or PII into AI chats can leak them outside your workspace. Sanitize replaces detected secrets with redacted markers; the rest of your message is preserved.</p>
+          ${previewBlock}
           <div class="actions">
-            <button class="secondary" data-action="sanitize">Sanitize &amp; Paste</button>
-            <button class="primary" data-action="continue">Continue Paste</button>
+            <button class="secondary" data-action="allow">Allow Once</button>
+            <button class="primary" data-action="sanitize">Sanitize &amp; Paste</button>
           </div>
+          <button class="trust-link" data-action="trust">Trust ${escapeHtml(opts.hostname)} — never warn here again</button>
         </div>
       </div>
     `
 
     const close = (choice: ModalChoice): void => {
       host.remove()
-      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('keydown', onKey, true)
       resolve(choice)
     }
 
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') close('continue')
-      if (e.key === 'Enter') close('continue')
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
+        close('allow')
+      } else if (e.key === 'Enter') {
+        e.preventDefault()
+        e.stopPropagation()
+        close('sanitize')
+      }
     }
 
     shadow
-      .querySelector<HTMLButtonElement>('[data-action="continue"]')
-      ?.addEventListener('click', () => close('continue'))
-    shadow
       .querySelector<HTMLButtonElement>('[data-action="sanitize"]')
       ?.addEventListener('click', () => close('sanitize'))
-    document.addEventListener('keydown', onKey)
+    shadow
+      .querySelector<HTMLButtonElement>('[data-action="allow"]')
+      ?.addEventListener('click', () => close('allow'))
+    shadow
+      .querySelector<HTMLButtonElement>('[data-action="trust"]')
+      ?.addEventListener('click', () => close('trust'))
+    document.addEventListener('keydown', onKey, true)
 
     document.body.appendChild(host)
 
     requestAnimationFrame(() => {
       shadow
-        .querySelector<HTMLButtonElement>('[data-action="continue"]')
+        .querySelector<HTMLButtonElement>('[data-action="sanitize"]')
         ?.focus()
     })
   })
+}
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }

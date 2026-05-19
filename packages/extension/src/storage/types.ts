@@ -40,7 +40,12 @@ export type ConfigRecord = {
   aiDomains: string[]
   scoreThreshold: number
   enabled: boolean
+  installedAt: number
+  nearMissCount: number
+  trustedDomains: string[]
 }
+
+export const SHADOW_MODE_DURATION_MS = 48 * 60 * 60 * 1000
 
 export type AnomalySeverity = 'stable-mismatch' | 'fuzzy-drift'
 
