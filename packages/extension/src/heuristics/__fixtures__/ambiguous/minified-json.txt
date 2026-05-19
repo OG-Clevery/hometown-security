@@ -1,0 +1,1 @@
+{"version":"1.0","items":[{"id":1,"name":"a","value":42},{"id":2,"name":"b","value":17},{"id":3,"name":"c","value":99},{"id":4,"name":"d","value":3}],"meta":{"total":4,"next":null,"prev":null,"page":1}}

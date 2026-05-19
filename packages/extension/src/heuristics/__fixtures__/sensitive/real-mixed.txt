@@ -1,0 +1,9 @@
+Hey — debugging this customer issue, here's the full context:
+
+Customer: Jane Doe, SSN 123-45-6789
+Account ID: acc_42
+
+Their API key from our system:
+sk-ant-api03-aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz
+
+Can you take a look and see why their last 3 requests failed?

@@ -1,0 +1,12 @@
+API keys for the major providers follow distinct prefix conventions, which
+makes them easy to recognize in code review:
+
+- OpenAI legacy keys start with `sk-` and are 51 characters total.
+- OpenAI project keys use the `sk-proj-` prefix.
+- Anthropic keys use `sk-ant-` and are quite a bit longer.
+- Stripe live keys use `sk_live_` (test keys use `sk_test_`).
+- GitHub personal access tokens start with `ghp_`.
+
+Most teams store these in environment variables and never check them into a
+repository. If you accidentally commit one, rotate it immediately and
+remove it from git history.

@@ -1,0 +1,10 @@
+# .env.example — copy to .env and replace with your actual values
+DATABASE_URL=postgres://user:pass@localhost:5432/dev
+API_KEY=<your-key>
+SECRET_TOKEN=<replace-me>
+ANTHROPIC_API_KEY=sk-ant-xxx
+OPENAI_API_KEY=sk-xxx
+GITHUB_TOKEN=ghp_<your-token>
+STRIPE_SECRET_KEY=sk_test_<your-test-key>
+NODE_ENV=development
+PORT=3000

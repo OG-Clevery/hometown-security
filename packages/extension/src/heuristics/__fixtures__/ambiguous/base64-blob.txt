@@ -1,0 +1,9 @@
+data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNgAAIAAAUAAeImBZsAAAAASUVORK5CYII=
+
+Followed by a longer encoded payload (non-secret config blob):
+
+eyJ2ZXJzaW9uIjoiMS4wIiwidGhlbWUiOiJkYXJrIiwiZmVhdHVyZXMiOlsidG9nZ2xlIiwibW9k
+ZSJdLCJtZXRyaWNzIjp7ImxvYWQiOjEyMywiZHVyIjo0NSwiY2FjaGUiOmZhbHNlfX0=
+
+Note the second blob starts with "eyJ" which is also the JWT prefix — but it is
+not a JWT because it does not contain three dot-separated base64 segments.

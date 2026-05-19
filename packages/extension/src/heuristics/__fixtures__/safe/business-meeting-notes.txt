@@ -1,0 +1,18 @@
+# Q2 product sync — 2026-05-12
+
+Attendees: Maya, Jordan, Pat
+
+## Agenda
+- Phase 2.5 wrap status
+- Pilot cohort sourcing
+- Pricing experiments
+
+## Notes
+- Maya to circle back with Jordan (jordan@hometown.example) about pilot list
+- Phase 2.5 wrap targeted before mid-June
+- Pricing: holding off until we have post-pilot data
+
+## Actions
+- [ ] Maya — sketch pilot intake doc
+- [ ] Pat — pull the Q1 churn numbers
+- [ ] Jordan — confirm pilot slot for the InfoSec lead

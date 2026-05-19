@@ -1,0 +1,8 @@
+85ba20e Phase 2.5 #2: per-domain notification rate-limit (5 min window)
+9f4a0c7 Phase 2.5 #1: RiskLevel abstraction
+c2eefef Prompt 11: Phase 2 hardening — CI workflow, README status, final audit
+047a2ef Prompt 10: popup UI (Secure My Workspace + anomaly modal)
+8c23d05 Prompt 9: Clipboard Sieve content script + Shadow DOM modal
+a19cc87 Prompt 8: sanitization engine (pure, idempotent, structure-preserving)
+7ec05fb Prompt 7: heuristic scoring engine (deterministic, priority-ordered)
+278134b Prompt 6: Session Anchor wiring + governance amendment (notifications)

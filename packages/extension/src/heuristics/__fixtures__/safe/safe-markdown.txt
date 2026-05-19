@@ -1,0 +1,18 @@
+# HomeTown Security
+
+HomeTown Security is a zero-cloud, edge-first browser security layer that
+runs entirely on the user's device. There is no telemetry, no outbound
+network traffic, and no remote inference — all detection is deterministic
+and local.
+
+## How it works
+
+The extension watches for two narrowly-scoped risks:
+
+1. Pastes that look like they contain secrets or PII, on the small set of
+   AI-tool domains where leaks are most common.
+2. Device-profile drift on protected business domains, which can indicate
+   a stolen session being replayed from a different machine.
+
+It does not block navigation, does not phone home, and does not maintain a
+log of anything that happened on your device beyond a single anomaly state.

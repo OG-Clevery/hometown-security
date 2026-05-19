@@ -1,0 +1,6 @@
+Patient intake form — Section B
+
+Full name: Jane Doe
+Date of birth: 1981-03-14
+SSN: 123-45-6789
+Insurance group: Premier 4400

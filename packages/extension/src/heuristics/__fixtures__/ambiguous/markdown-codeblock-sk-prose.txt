@@ -1,0 +1,10 @@
+# API key recognition cheatsheet
+
+Various API providers use a `sk-` prefix as a convention, but the exact
+format differs by provider. A casual `sk-something` reference in prose
+(like this one) is not itself a key. To recognize a real key you also
+need the right length and character set.
+
+For example, `sk-foo` is obviously not a key. Neither is `sk-bar-baz`,
+`sk-example`, or `sk-placeholder`. Real keys are dozens of characters
+long and use a specific alphabet.

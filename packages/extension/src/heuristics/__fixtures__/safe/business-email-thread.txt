@@ -1,0 +1,16 @@
+From: Pat Lee <pat@hometown.example>
+To: Customer Success
+Subject: Re: Onboarding question
+
+Hi team,
+
+Following up on the question from earlier — yes, the integration timeline is
+4 weeks from kickoff. I can pull together a draft schedule by Friday.
+
+Let me know if you want me to loop in our solutions engineer.
+
+Thanks,
+Pat
+
+Pat Lee
+Customer Success — HomeTown Security

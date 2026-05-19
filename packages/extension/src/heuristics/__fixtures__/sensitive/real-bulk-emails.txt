@@ -1,0 +1,9 @@
+name,email,phone,role
+Alice Adams,alice@example.com,555-1001,Manager
+Bob Brown,bob@example.com,555-1002,Engineer
+Carol Chen,carol@example.com,555-1003,Designer
+Dave Davies,dave@example.com,555-1004,Manager
+Eve Evans,eve@example.com,555-1005,Engineer
+Frank Field,frank@example.com,555-1006,Designer
+Grace Greene,grace@example.com,555-1007,Manager
+Henry Hayes,henry@example.com,555-1008,Engineer

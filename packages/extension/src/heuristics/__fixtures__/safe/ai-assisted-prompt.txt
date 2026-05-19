@@ -1,0 +1,11 @@
+I'm building a Node.js script that calls the Anthropic API. Can you show me
+the canonical way to read the key from an environment variable? Here's what
+I have so far:
+
+```ts
+const apiKey = process.env.ANTHROPIC_API_KEY
+if (!apiKey) throw new Error('missing ANTHROPIC_API_KEY')
+```
+
+Should the key live in .env.local or somewhere else? My placeholder is
+sk-ant-xxx until I get the real one provisioned.

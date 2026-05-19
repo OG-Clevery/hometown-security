@@ -1,0 +1,15 @@
+TypeError: Cannot read properties of undefined (reading 'foo')
+    at Object.<anonymous> (/Users/dev/project/src/index.ts:42:13)
+    at Module._compile (node:internal/modules/cjs/loader:1256:14)
+    at Object.Module._extensions..js (node:internal/modules/cjs/loader:1310:10)
+    at Module.load (node:internal/modules/cjs/loader:1119:32)
+    at Function.Module._load (node:internal/modules/cjs/loader:960:12)
+    at Function.executeUserEntryPoint (node:internal/modules/run_main:81:12)
+    at node:internal/main/run_main_module:23:47
+
+Traceback (most recent call last):
+  File "/home/dev/app/main.py", line 17, in run
+    result = compute(payload)
+  File "/home/dev/app/lib/compute.py", line 88, in compute
+    return values[key]
+KeyError: 'missing-key'

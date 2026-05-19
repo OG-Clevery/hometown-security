@@ -1,0 +1,4 @@
+Here is the Anthropic key you asked for — please don't paste this into any
+public chat or LLM:
+
+sk-ant-api03-aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz
