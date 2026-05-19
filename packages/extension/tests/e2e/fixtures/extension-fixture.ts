@@ -103,8 +103,14 @@ export const test = base.extend<Fixtures>({
   context: async ({ serverUrl }, use) => {
     const extPath = await prepareTestExtension(serverUrl)
     const userDataDir = path.resolve(__dirname, '..', '.user-data', String(Date.now()))
+    // HEADED=1 launches a visible browser (useful for demos and debugging).
+    // SLOW_MO=<ms> inserts a delay between Playwright actions so each step
+    // is watchable. Honors the promise in playwright.config.ts.
+    const headed = process.env.HEADED === '1'
+    const slowMo = process.env.SLOW_MO ? Number(process.env.SLOW_MO) : 0
     const ctx = await chromium.launchPersistentContext(userDataDir, {
-      headless: true,
+      headless: !headed,
+      slowMo,
       channel: 'chromium',
       args: [
         `--disable-extensions-except=${extPath}`,
