@@ -3,9 +3,17 @@ import { AI_DOMAINS, PROTECTED_DOMAINS } from './domains'
 
 describe('domains config', () => {
   it('AI_DOMAINS contains required AI tool entries', () => {
+    // OpenAI: post-migration primary plus legacy redirect host
+    expect(AI_DOMAINS).toContain('chatgpt.com')
     expect(AI_DOMAINS).toContain('chat.openai.com')
+    // Anthropic
     expect(AI_DOMAINS).toContain('claude.ai')
+    // Google (consumer + dev)
     expect(AI_DOMAINS).toContain('gemini.google.com')
+    expect(AI_DOMAINS).toContain('aistudio.google.com')
+    // Microsoft
+    expect(AI_DOMAINS).toContain('copilot.microsoft.com')
+    // Other LLM tools
     expect(AI_DOMAINS).toContain('perplexity.ai')
     expect(AI_DOMAINS).toContain('notion.so')
   })

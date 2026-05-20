@@ -48,9 +48,12 @@
     "salesforce.com"
   ],
   "aiDomains": [
+    "chatgpt.com",
     "chat.openai.com",
     "claude.ai",
     "gemini.google.com",
+    "aistudio.google.com",
+    "copilot.microsoft.com",
     "perplexity.ai",
     "notion.so"
   ],
