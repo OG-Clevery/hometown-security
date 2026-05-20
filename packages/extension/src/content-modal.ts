@@ -1,4 +1,4 @@
-// Shadow DOM modal for the Clipboard Sieve. CSP-safe (no inline scripts,
+// Shadow DOM modal for the Clipboard Sanitizer. CSP-safe (no inline scripts,
 // no external assets, all styles inline within the shadow root). Open mode
 // keeps the root inspectable for E2E tests; closed mode doesn't add a real
 // security boundary because the host page can already see/remove the host node.
@@ -12,7 +12,7 @@ export type ModalOptions = {
   preview: Preview | null
 }
 
-export function showSieveModal(opts: ModalOptions): Promise<ModalChoice> {
+export function showSanitizerModal(opts: ModalOptions): Promise<ModalChoice> {
   return new Promise((resolve) => {
     const host = document.createElement('div')
     host.setAttribute('data-hometown-security-modal', '')

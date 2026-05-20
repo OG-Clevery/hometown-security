@@ -45,7 +45,7 @@ async function prepareTestExtension(matchOrigin: string): Promise<string> {
     web_accessible_resources: { matches: string[]; resources: string[] }[]
   }
 
-  // The first content_scripts entry is the Clipboard Sieve (AI domains).
+  // The first content_scripts entry is the Clipboard Sanitizer (AI domains).
   // Add the test origin so the content script runs on our local test page.
   const localMatch = `${matchOrigin}/*`
   if (!manifest.content_scripts[0].matches.includes(localMatch)) {

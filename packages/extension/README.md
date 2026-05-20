@@ -11,6 +11,6 @@ Chrome Manifest V3 browser extension for HomeTown Security.
 ## Specifications
 - [docs/specs/architecture.md](../../docs/specs/architecture.md)
 - [docs/specs/session_anchor.md](../../docs/specs/session_anchor.md)
-- [docs/specs/clipboard_sieve.md](../../docs/specs/clipboard_sieve.md)
+- [docs/specs/clipboard_sanitizer.md](../../docs/specs/clipboard_sanitizer.md)
 - [docs/specs/mvp_features.md](../../docs/specs/mvp_features.md)
 - [.claude/rules/extension.md](../../.claude/rules/extension.md)

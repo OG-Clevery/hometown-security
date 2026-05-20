@@ -1,10 +1,10 @@
-// Real-paste E2E demo — exercises the Clipboard Sieve via genuine
+// Real-paste E2E demo — exercises the Clipboard Sanitizer via genuine
 // system-clipboard writes + simulated Ctrl+V, so we see what an actual
 // user would see: the textarea fills (or doesn't), the modal blocks
 // insertion via event.preventDefault, and each modal choice plus the
 // Trust-this-domain path resolve to the correct final textarea state.
 //
-// Distinct from clipboard-sieve.spec.ts (which dispatches synthetic
+// Distinct from clipboard-sanitizer.spec.ts (which dispatches synthetic
 // ClipboardEvents and so cannot exercise the browser's native paste
 // insertion). This file is the source of truth for "did the textarea
 // actually fill the way a user expects."

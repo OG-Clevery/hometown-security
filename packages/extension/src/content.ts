@@ -1,15 +1,15 @@
-// HomeTown Security — Clipboard Sieve content script.
+// HomeTown Security — Clipboard Sanitizer content script.
 // Runs on approved AI domains (see manifest.config.ts content_scripts).
 // On paste of a high-risk payload: routes through Trusted Domains (silent
-// allow) or the Sieve modal. Modal choices: sanitize, allow once, or trust
-// this domain.
+// allow) or the Sanitizer modal. Modal choices: sanitize, allow once, or
+// trust this domain.
 
 import { score } from './heuristics/score'
 import { sanitize } from './heuristics/sanitize'
 import { buildPreview } from './heuristics/preview'
 import { riskFromScore } from './risk'
 import { storage } from './storage/storage'
-import { showSieveModal } from './content-modal'
+import { showSanitizerModal } from './content-modal'
 
 // Cache config at top-level so the paste handler can decide whether to
 // preventDefault() synchronously. The cache is refreshed on every
@@ -69,7 +69,7 @@ document.addEventListener(
     const target = event.target as HTMLElement | null
 
     const preview = buildPreview(text)
-    void showSieveModal({ hostname, preview }).then(async (choice) => {
+    void showSanitizerModal({ hostname, preview }).then(async (choice) => {
       if (choice === 'trust') {
         await storage.addTrustedDomain(hostname)
       }

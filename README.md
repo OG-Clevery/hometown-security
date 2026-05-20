@@ -6,7 +6,7 @@ Zero-cloud, edge-first, deterministic browser security.
 
 ## Status
 - ✅ Phase 1 — monorepo scaffold + spec system
-- ✅ Phase 2 — extension MVP (Session Anchor + Clipboard Sieve + Popup UI)
+- ✅ Phase 2 — extension MVP (Session Anchor + Clipboard Sanitizer + Popup UI)
 - ⏳ Phase 3 — Rust daemon (gated by founder approval)
 
 ## Phase 2 verification

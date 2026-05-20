@@ -1,5 +1,5 @@
 // Builds a redacted preview of the first sensitive token found in text.
-// Used by the Clipboard Sieve modal so the user can identify *what* was
+// Used by the Clipboard Sanitizer modal so the user can identify *what* was
 // detected without re-exposing the full secret.
 
 import { luhnValid } from './luhn'

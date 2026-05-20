@@ -59,7 +59,7 @@
 }
 ```
 
-> **Canonical source.** These two domain lists are the single source of truth for `protectedDomains` (Session Anchor scope) and `aiDomains` (Clipboard Sieve scope).
+> **Canonical source.** These two domain lists are the single source of truth for `protectedDomains` (Session Anchor scope) and `aiDomains` (Clipboard Sanitizer scope).
 >
 > No other spec file may redefine them — only reference them by name.
 

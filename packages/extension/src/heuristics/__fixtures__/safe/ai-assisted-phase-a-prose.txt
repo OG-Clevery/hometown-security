@@ -15,4 +15,4 @@ A short reference for recognizing common credential prefixes in code review:
   `postgres://user:password@host:5432/db`.
 
 None of the strings above are real credentials; they are documentation
-references and must not trigger the Sieve modal.
+references and must not trigger the Sanitizer modal.
