@@ -77,3 +77,95 @@ describe('heuristic scoring (H1–H13)', () => {
     }
   })
 })
+
+// Phase A vendor + crypto + DB pattern expansion. Each pattern: one
+// positive (synthetic real-shape match → +5) and at least one negative
+// (placeholder, prose mention, or near-miss → 0).
+describe('Phase A patterns (H14–H23)', () => {
+  it('H14a: Google API key (AIza prefix + 35 chars) → +5', () => {
+    const key = 'AIza' + 'a'.repeat(35)
+    expect(score(`google_key=${key}`)).toBe(5)
+  })
+  it('H14b: AIza in prose without full key → 0', () => {
+    expect(score('Google API keys start with the prefix AIza followed by 35 characters.')).toBe(0)
+  })
+
+  it('H15a: Slack bot token (xoxb-) → +5', () => {
+    expect(score('Slack: xoxb-1234567890-AbCdEfGhIjKlMnOp')).toBe(5)
+  })
+  it('H15b: Slack prefix in prose, no payload → 0', () => {
+    expect(score('Slack tokens use prefixes like xoxp- or xoxb-')).toBe(0)
+  })
+
+  it('H16a: npm token (npm_ + 36 chars) → +5', () => {
+    expect(score('npm_' + 'a'.repeat(36))).toBe(5)
+  })
+  it('H16b: npm_ with under-length payload → 0', () => {
+    expect(score('see npm_xyz for example')).toBe(0)
+  })
+
+  it('H17a: PyPI token (pypi-AgE + 50 chars) → +5', () => {
+    expect(score('pypi-AgE' + 'a'.repeat(50))).toBe(5)
+  })
+  it('H17b: pypi- without AgE marker → 0', () => {
+    expect(score('see pypi-config for details')).toBe(0)
+  })
+
+  it('H18a: SendGrid API key (SG.X.Y) → +5', () => {
+    expect(score('SG.' + 'a'.repeat(22) + '.' + 'b'.repeat(43))).toBe(5)
+  })
+  it('H18b: SG. without full structure → 0', () => {
+    expect(score('SG.short.short')).toBe(0)
+  })
+
+  it('H19a: Twilio API key (SK + 32 hex) → +5', () => {
+    expect(score('twilio: SK' + '0123456789abcdef'.repeat(2))).toBe(5)
+  })
+  it('H19b: lowercase sk + 32 hex → 0 (case-sensitive on the prefix)', () => {
+    expect(score('sk' + '0123456789abcdef'.repeat(2))).toBe(0)
+  })
+
+  it('H20a: Square OAuth access token (sq0atp- + 22) → +5', () => {
+    expect(score('square: sq0atp-' + 'a'.repeat(22))).toBe(5)
+  })
+  it('H20b: sq0xxx- (not atp/csp) → 0', () => {
+    expect(score('sq0foo-' + 'a'.repeat(22))).toBe(0)
+  })
+
+  it('H21a: New Relic API key (NRAK- + 27 uppercase/digits) → +5', () => {
+    expect(score('NRAK-ABCDEFGHIJKLMNOPQRSTUVWXY01')).toBe(5)
+  })
+  it('H21b: NRAK- with lowercase → 0', () => {
+    expect(score('NRAK-abcdefghijklmnopqrstuvwxy01')).toBe(0)
+  })
+
+  it('H22a: PEM private key block (OPENSSH) → +5', () => {
+    const block = '-----BEGIN OPENSSH PRIVATE KEY-----\nbody\n-----END OPENSSH PRIVATE KEY-----'
+    expect(score(block)).toBe(5)
+  })
+  it('H22b: BEGIN CERTIFICATE block (not a private key) → 0', () => {
+    expect(score('-----BEGIN CERTIFICATE-----\nMIIB...\n-----END CERTIFICATE-----')).toBe(0)
+  })
+  it('H22c: PGP private key block → +5', () => {
+    expect(score('-----BEGIN PGP PRIVATE KEY BLOCK-----\nbody\n-----END PGP PRIVATE KEY BLOCK-----')).toBe(5)
+  })
+
+  it('H23a: postgres URL with real-looking password → +5', () => {
+    expect(score('DATABASE_URL=postgres://app:8X!s7zQwT9rPnM@db.prod:5432/main')).toBe(5)
+  })
+  it('H23b: postgres URL with `pass` placeholder → 0', () => {
+    expect(score('postgres://user:pass@localhost:5432/dev')).toBe(0)
+  })
+  it('H23c: postgres URL with `<password>` placeholder → 0', () => {
+    expect(score('postgres://user:<password>@host:5432/db')).toBe(0)
+  })
+  it('H23d: postgres URL with `${DB_PASSWORD}` shell substitution → 0', () => {
+    expect(score('postgres://user:${DB_PASSWORD}@host:5432/db')).toBe(0)
+  })
+  it('H23e: mongodb+srv with real-looking password → +5', () => {
+    expect(score('mongodb+srv://admin:Tk9aH7sZ2vBnQp@cluster0.mongodb.net/main')).toBe(5)
+  })
+  it('H23f: connection string without credentials → 0', () => {
+    expect(score('postgres://db.prod.example.com:5432/main')).toBe(0)
+  })
+})

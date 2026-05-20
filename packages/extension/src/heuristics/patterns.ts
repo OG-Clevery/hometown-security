@@ -17,6 +17,13 @@ function countMatches(text: string, regex: RegExp): number {
   return text.match(regex)?.length ?? 0
 }
 
+// Common placeholder strings used in .env.example / docs / config templates
+// where the password field exists structurally but is not a real secret.
+// Shared with sanitize.ts so detection and redaction agree on what counts
+// as a real DB connection string.
+export const DB_PASSWORD_PLACEHOLDER =
+  /^(pass(?:word)?|secret|user(?:name)?|admin|your[-_]?password|<[^>]*>|\$\{[^}]*\}|\{[^}]*\}|x{3,}|\.{3,})$/i
+
 function isCsvLike(text: string): boolean {
   const lines = text.split('\n').filter((l) => l.trim())
   if (lines.length < 5) return false
@@ -60,6 +67,99 @@ export const PATTERNS: ReadonlyArray<Pattern> = [
     priority: 10,
     weight: 5,
     scan: (t) => countMatches(t, /sk_live_[a-zA-Z0-9]{24,}/g)
+  },
+  // Priority 10 — Phase A vendor expansions (all high-confidence prefix-anchored)
+  {
+    id: 'google-api-key',
+    priority: 10,
+    weight: 5,
+    scan: (t) => countMatches(t, /AIza[0-9A-Za-z_-]{35}/g)
+  },
+  {
+    id: 'slack-token',
+    priority: 10,
+    weight: 5,
+    scan: (t) => countMatches(t, /xox[abprs]-[A-Za-z0-9-]{10,}/g)
+  },
+  {
+    id: 'npm-token',
+    priority: 10,
+    weight: 5,
+    scan: (t) => countMatches(t, /npm_[A-Za-z0-9]{36}/g)
+  },
+  {
+    id: 'pypi-token',
+    priority: 10,
+    weight: 5,
+    scan: (t) => countMatches(t, /pypi-AgE[A-Za-z0-9_-]{50,}/g)
+  },
+  {
+    id: 'sendgrid-api-key',
+    priority: 10,
+    weight: 5,
+    scan: (t) => countMatches(t, /SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}/g)
+  },
+  // Twilio API Key SID — uppercase SK + 32 hex; bounded so it can't collide
+  // with the lowercase `sk-` Anthropic/OpenAI prefixes.
+  {
+    id: 'twilio-api-key',
+    priority: 10,
+    weight: 5,
+    scan: (t) => countMatches(t, /\bSK[a-f0-9]{32}\b/g)
+  },
+  // Square OAuth: sq0atp- (access token, 22-char body) or sq0csp- (client
+  // secret, 43-char body). Both are real production credentials.
+  {
+    id: 'square-oauth',
+    priority: 10,
+    weight: 5,
+    scan: (t) => countMatches(t, /sq0(?:atp|csp)-[A-Za-z0-9_-]{22,43}/g)
+  },
+  {
+    id: 'new-relic-api-key',
+    priority: 10,
+    weight: 5,
+    scan: (t) => countMatches(t, /NRAK-[A-Z0-9]{27}/g)
+  },
+  // PEM private-key block (OPENSSH/RSA/DSA/EC/PKCS8/PGP). Require BOTH
+  // the BEGIN and END markers — a real key always has both, while
+  // documentation that references the format usually shows only the
+  // BEGIN line. This keeps reference prose silent. Symmetric with
+  // sanitize.ts's PRIVATE_KEY_BLOCK regex.
+  {
+    id: 'private-key-block',
+    priority: 10,
+    weight: 5,
+    scan: (t) =>
+      countMatches(
+        t,
+        /-----BEGIN [A-Z][A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----[\s\S]*?-----END [A-Z][A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----/g
+      )
+  },
+  // DB connection string with credentials embedded. Match only when
+  // `user:pass@host` is present AND the password segment is plausibly
+  // a real secret — not a documentation placeholder like `pass`,
+  // `<password>`, `${DB_PASSWORD}`, etc. The FP corpus surfaced this:
+  // `.env.example` files almost always use `:pass@` as a placeholder,
+  // and matching those would prompt the modal on every dev paste of an
+  // example config. Real DB passwords are essentially always ≥6 chars
+  // and don't match the placeholder forms below.
+  {
+    id: 'db-connection-string',
+    priority: 10,
+    weight: 5,
+    scan: (t) => {
+      // After @ consume the rest of the URL up to whitespace so we
+      // match the whole `host:port/database` span (not just `host:port`).
+      const re =
+        /(?:postgres(?:ql)?|mongodb(?:\+srv)?|mysql|rediss?):\/\/[^:@/\s]+:([^@/\s]+)@\S+/g
+      let count = 0
+      for (const m of t.matchAll(re)) {
+        const pw = m[1]
+        if (pw && pw.length >= 6 && !DB_PASSWORD_PLACEHOLDER.test(pw)) count++
+      }
+      return count
+    }
   },
 
   // Priority 20 — generic OpenAI legacy. Hyphen in `sk-` regex prevents

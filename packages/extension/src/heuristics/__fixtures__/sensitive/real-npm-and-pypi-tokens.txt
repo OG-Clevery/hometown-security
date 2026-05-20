@@ -1,0 +1,5 @@
+Publishing credentials (rotate after CI run):
+
+NPM_TOKEN=npm_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789
+
+PYPI_TOKEN=pypi-AgEIcHlwaS5vcmcCJDk4M2Y0YmEyLTM2YjctNGEzMS04MTNlLWNkNmI3ZjI

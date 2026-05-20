@@ -1,0 +1,7 @@
+Server SSH host key — never paste outside the bastion:
+
+-----BEGIN OPENSSH PRIVATE KEY-----
+b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZWQy
+NTUxOQAAACAY9SLOpEqOd6kdr+TylNn0ohXZRgRu+ZNyTGdsdwt6JwAAAJiKPGgsijxoLAAA
+AAtzc2gtZWQyNTUxOQAAACAY9SLOpEqOd6kdr+TylNn0ohXZRgRu+ZNyTGdsdwt6Jw
+-----END OPENSSH PRIVATE KEY-----

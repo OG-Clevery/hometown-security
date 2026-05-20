@@ -1,0 +1,6 @@
+Production database URL — rotate the password immediately if this leaks:
+
+DATABASE_URL=postgres://app_user:8X7s_zQwT9rPnM2bF@db.prod.example.com:5432/main
+
+Replica:
+mongodb+srv://admin:Tk9aH7sZ2vBnQpRtY1cD@cluster0.abc12.mongodb.net/orders

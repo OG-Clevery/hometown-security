@@ -68,6 +68,73 @@ Every entry MUST include:
 - **Weight:** **0**
 - **Rationale:** Stripe test keys are designed to be safely shared in docs, examples, and chat. They are NOT a security risk.
 
+### Google API key (Phase A)
+- **Pattern:** `AIza[0-9A-Za-z_-]{35}`
+- **Weight:** +5
+- **Provenance:** Google Cloud API key format (public docs)
+- **FP risk:** low — `AIza` + exactly 35 chars is distinctive
+- **Negative:** prose mention of `AIza` without the full 35-char body
+
+### Slack token (Phase A)
+- **Pattern:** `xox[abprs]-[A-Za-z0-9-]{10,}`
+- **Weight:** +5
+- **Provenance:** Slack legacy and OAuth token formats — `xoxb-` (bot), `xoxp-` (user), `xoxa-` (workspace), `xoxr-`/`xoxs-` (legacy SSO)
+- **FP risk:** low — prefix + length requirement excludes prose mentions
+- **Negative:** `xoxb-` mentioned in documentation without a real payload
+
+### npm token (Phase A)
+- **Pattern:** `npm_[A-Za-z0-9]{36}`
+- **Weight:** +5
+- **Provenance:** npm publish tokens use this exact 36-char form (npm docs)
+- **FP risk:** low
+- **Negative:** `npm_` followed by under 36 chars (e.g. `npm_xyz`)
+
+### PyPI token (Phase A)
+- **Pattern:** `pypi-AgE[A-Za-z0-9_-]{50,}`
+- **Weight:** +5
+- **Provenance:** PyPI API tokens begin with `pypi-AgEIcHlwaS5vcmcC...` (8-char distinctive prefix)
+- **FP risk:** low
+
+### SendGrid API key (Phase A)
+- **Pattern:** `SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}`
+- **Weight:** +5
+- **Provenance:** SendGrid API key format (three-segment dotted form)
+- **FP risk:** low — exact-length three-part structure
+
+### Twilio API key SID (Phase A)
+- **Pattern:** `\bSK[a-f0-9]{32}\b`
+- **Weight:** +5
+- **Provenance:** Twilio API Key SID format (uppercase `SK` + 32 hex chars)
+- **FP risk:** low — uppercase `SK` distinguishes from the lowercase `sk-` Anthropic/OpenAI prefixes
+- **Negative:** lowercase `sk` + 32 hex chars (not a Twilio key)
+
+### Square OAuth credential (Phase A)
+- **Pattern:** `sq0(?:atp|csp)-[A-Za-z0-9_-]{22,43}`
+- **Weight:** +5
+- **Provenance:** Square OAuth credentials — `sq0atp-` (access token, 22-char body) or `sq0csp-` (client secret, 43-char body)
+- **FP risk:** low — uncommon prefix
+- **Negative:** other `sq0XXX-` prefixes that aren't access/client (e.g. `sq0foo-`)
+
+### New Relic API key (Phase A)
+- **Pattern:** `NRAK-[A-Z0-9]{27}`
+- **Weight:** +5
+- **Provenance:** New Relic User API key format (`NRAK-` prefix + 27 uppercase/digits)
+- **FP risk:** low
+
+### PEM private key block (Phase A)
+- **Pattern:** `-----BEGIN [A-Z][A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----[\s\S]*?-----END [A-Z][A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----`
+- **Weight:** +5
+- **Provenance:** PEM-encoded SSH/RSA/DSA/EC/PKCS#8/PGP private keys
+- **FP risk:** very low — requires matched BEGIN + END pair, so prose mentioning only the BEGIN line stays silent. Sanitization redacts the entire multi-line body.
+- **Negative:** `-----BEGIN CERTIFICATE-----` (public material, not a private key); prose that mentions the BEGIN marker without an END
+
+### Database connection string with credentials (Phase A)
+- **Pattern:** `(?:postgres(?:ql)?|mongodb(?:\+srv)?|mysql|rediss?):\/\/[^:@/\s]+:([^@/\s]+)@\S+` where the captured password segment is ≥6 chars AND doesn't match the placeholder set: `^(pass(?:word)?|secret|user(?:name)?|admin|your[-_]?password|<[^>]*>|\$\{[^}]*\}|\{[^}]*\}|x{3,}|\.{3,})$/i`
+- **Weight:** +5
+- **Provenance:** Common URI-form DB connection strings used by libpq, MongoDB drivers, MySQL clients, and Redis clients
+- **FP risk:** medium without the placeholder filter — `.env.example` files almost always use `:pass@` or `:<password>@`. With the placeholder filter applied, FP rate drops to effectively zero.
+- **Negative:** `postgres://user:pass@host:5432/db`, `mongodb+srv://admin:<password>@cluster.mongodb.net`, `postgres://host:5432/db` (no credentials embedded)
+
 ### Generic JWT
 - **Pattern:** `eyJ[a-zA-Z0-9_-]+\.eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+`
 - **Weight:** +3

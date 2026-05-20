@@ -4,6 +4,7 @@
 // docs/specs/testing_sanitization.md (S1–S10).
 
 import { luhnValid } from './luhn'
+import { DB_PASSWORD_PLACEHOLDER } from './patterns'
 
 export const TOKEN_API_KEY = '[REDACTED_API_KEY]'
 export const TOKEN_EMAIL_LIST = '[REDACTED_EMAIL_LIST]'
@@ -20,11 +21,48 @@ const API_KEY_PATTERNS: ReadonlyArray<RegExp> = [
   // Distinctive prefixes
   /AKIA[0-9A-Z]{16}/g,
   /gh[pousr]_[a-zA-Z0-9]{36,}/g,
-  /eyJ[a-zA-Z0-9_-]+\.eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+/g
+  /eyJ[a-zA-Z0-9_-]+\.eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+/g,
+  // Phase A vendor expansions
+  /AIza[0-9A-Za-z_-]{35}/g,
+  /xox[abprs]-[A-Za-z0-9-]{10,}/g,
+  /npm_[A-Za-z0-9]{36}/g,
+  /pypi-AgE[A-Za-z0-9_-]{50,}/g,
+  /SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}/g,
+  /\bSK[a-f0-9]{32}\b/g,
+  /sq0(?:atp|csp)-[A-Za-z0-9_-]{22,43}/g,
+  /NRAK-[A-Z0-9]{27}/g
 ]
+
+// PEM private-key block — match BEGIN through matching END, redact the
+// entire multi-line body. Non-greedy so multiple blocks in one paste each
+// redact independently.
+const PRIVATE_KEY_BLOCK =
+  /-----BEGIN [A-Z][A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----[\s\S]*?-----END [A-Z][A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----/g
+
+// DB connection string with embedded user:pass@host — redact the entire
+// URL when the password segment is plausibly a real secret. Mirrors the
+// detection logic in patterns.ts so we never sanitize a `.env.example`
+// placeholder (which would mangle a perfectly safe paste). After @ we
+// consume non-whitespace so the whole `host:port/database` path is
+// included in the redaction span.
+const DB_CONNECTION_STRING =
+  /(?:postgres(?:ql)?|mongodb(?:\+srv)?|mysql|rediss?):\/\/[^:@/\s]+:([^@/\s]+)@\S+/g
 
 export function sanitize(text: string): string {
   let result = text
+
+  // Redact PEM blocks first so the multi-line body doesn't survive into
+  // subsequent passes (which would only see the BEGIN line otherwise).
+  result = result.replace(PRIVATE_KEY_BLOCK, TOKEN_API_KEY)
+
+  // DB connection strings before generic patterns so the whole URL is
+  // redacted instead of just the embedded password segment. Filter out
+  // placeholders (same rule as patterns.ts) so example configs survive
+  // sanitization intact.
+  result = result.replace(DB_CONNECTION_STRING, (match, password: string) => {
+    if (password.length < 6 || DB_PASSWORD_PLACEHOLDER.test(password)) return match
+    return TOKEN_API_KEY
+  })
 
   for (const re of API_KEY_PATTERNS) {
     result = result.replace(re, TOKEN_API_KEY)

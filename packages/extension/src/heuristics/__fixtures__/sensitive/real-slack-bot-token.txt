@@ -1,0 +1,6 @@
+From: ops-bot
+Subject: production Slack bot token rotation
+
+Replace the legacy token everywhere with:
+
+SLACK_BOT_TOKEN=xoxb-2154537393029-2154537490244-AbCdEfGhIjKlMnOpQrStUvWx

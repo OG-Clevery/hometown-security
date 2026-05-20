@@ -87,3 +87,70 @@ describe('sanitize (S1–S10)', () => {
     expect(twice).toBe(once)
   })
 })
+
+// Phase A sanitization — each new pattern must redact to [REDACTED_API_KEY]
+// without disturbing surrounding structure.
+describe('sanitize (Phase A patterns)', () => {
+  it('redacts a Google API key', () => {
+    const key = 'AIza' + 'a'.repeat(35)
+    expect(sanitize(`google: ${key} end`)).toBe('google: [REDACTED_API_KEY] end')
+  })
+
+  it('redacts a Slack token', () => {
+    expect(sanitize('xoxb-1234567890-AbCdEfGhIjKlMnOp here')).toBe(
+      '[REDACTED_API_KEY] here'
+    )
+  })
+
+  it('redacts an npm token', () => {
+    expect(sanitize('npm_' + 'a'.repeat(36))).toBe('[REDACTED_API_KEY]')
+  })
+
+  it('redacts a SendGrid API key', () => {
+    expect(sanitize(`SG.${'a'.repeat(22)}.${'b'.repeat(43)} ok`)).toBe(
+      '[REDACTED_API_KEY] ok'
+    )
+  })
+
+  it('redacts an entire PEM private key block (multi-line body included)', () => {
+    const block =
+      '-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEA...\nlines\n-----END OPENSSH PRIVATE KEY-----'
+    expect(sanitize(`before\n${block}\nafter`)).toBe(
+      'before\n[REDACTED_API_KEY]\nafter'
+    )
+  })
+
+  it('redacts a DB connection string with a real-looking password', () => {
+    expect(
+      sanitize('DB=postgres://app:8X!s7zQwT9rPnM@db.prod:5432/main here')
+    ).toBe('DB=[REDACTED_API_KEY] here')
+  })
+
+  it('LEAVES a placeholder DB connection string intact (no redaction)', () => {
+    const input = 'DATABASE_URL=postgres://user:pass@localhost:5432/dev'
+    expect(sanitize(input)).toBe(input)
+  })
+
+  it('LEAVES `<password>` placeholder DB string intact', () => {
+    const input = 'MONGO_URL=mongodb+srv://admin:<password>@cluster.mongodb.net'
+    expect(sanitize(input)).toBe(input)
+  })
+
+  it('redacts multiple Phase A tokens in one pass', () => {
+    const google = 'AIza' + 'a'.repeat(35)
+    const slack = 'xoxb-1234567890-' + 'A'.repeat(20)
+    const npm = 'npm_' + 'b'.repeat(36)
+    const input = `g=${google} s=${slack} n=${npm}`
+    expect(sanitize(input)).toBe(
+      'g=[REDACTED_API_KEY] s=[REDACTED_API_KEY] n=[REDACTED_API_KEY]'
+    )
+  })
+
+  it('Phase A redactions are idempotent', () => {
+    const google = 'AIza' + 'a'.repeat(35)
+    const input = `key: ${google}`
+    const once = sanitize(input)
+    const twice = sanitize(once)
+    expect(twice).toBe(once)
+  })
+})

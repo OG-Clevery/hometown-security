@@ -1,0 +1,18 @@
+A short reference for recognizing common credential prefixes in code review:
+
+- Google Cloud / Maps API keys start with `AIza` and are 39 characters total.
+- Slack tokens use prefixes like `xoxb-` (bot), `xoxp-` (user-level), `xoxa-`
+  (workspace), each followed by dash-separated segments.
+- npm publish tokens use the prefix `npm_` followed by 36 characters.
+- PyPI API tokens use the prefix `pypi-AgE` followed by a base64-encoded body.
+- SendGrid keys use a three-segment dotted form `SG.XXXXX.YYYYY`.
+- Twilio API key SIDs start with `SK` followed by 32 hex characters.
+- Square OAuth credentials use `sq0atp-` (access) or `sq0csp-` (client secret).
+- New Relic API keys use the `NRAK-` prefix.
+- PEM-encoded private keys begin with `-----BEGIN OPENSSH PRIVATE KEY-----`
+  (or RSA, DSA, EC, ENCRYPTED, PGP variants).
+- Database connection strings embed credentials inline:
+  `postgres://user:password@host:5432/db`.
+
+None of the strings above are real credentials; they are documentation
+references and must not trigger the Sieve modal.
