@@ -41,6 +41,11 @@ export type ConfigRecord = {
   scoreThreshold: number
   enabled: boolean
   trustedDomains: string[]
+  // Hostnames the user has explicitly opted into watching, in addition to
+  // the built-in aiDomains list. Each entry must have a matching per-host
+  // grant in chrome.permissions; the background worker registers a content
+  // script for each granted host.
+  userWatchedDomains: string[]
 }
 
 export type AnomalySeverity = 'stable-mismatch' | 'fuzzy-drift'

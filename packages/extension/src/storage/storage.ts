@@ -21,7 +21,8 @@ export function defaultConfig(): ConfigRecord {
     aiDomains: [...AI_DOMAINS],
     scoreThreshold: 5,
     enabled: true,
-    trustedDomains: []
+    trustedDomains: [],
+    userWatchedDomains: []
   }
 }
 
@@ -42,13 +43,18 @@ export function createStorage(adapter: StorageAdapter) {
         | Partial<ConfigRecord>
         | undefined
       if (!raw) return defaultConfig()
-      // Backfill trustedDomains for legacy records (added in 2026-05 along
-      // with the in-modal "Trust this domain" affordance).
-      if (raw.trustedDomains === undefined) {
+      // Backfill optional fields for legacy records:
+      // - trustedDomains: added with the in-modal "Trust this domain"
+      // - userWatchedDomains: added with the popup Watched Domains section
+      const needsBackfill =
+        raw.trustedDomains === undefined ||
+        raw.userWatchedDomains === undefined
+      if (needsBackfill) {
         const merged: ConfigRecord = {
           ...defaultConfig(),
           ...raw,
-          trustedDomains: []
+          trustedDomains: raw.trustedDomains ?? [],
+          userWatchedDomains: raw.userWatchedDomains ?? []
         }
         await adapter.set(KEY_CONFIG, merged)
         return merged
@@ -101,6 +107,19 @@ export function createStorage(adapter: StorageAdapter) {
       const cfg = await api.getConfig()
       await api.updateConfig({
         trustedDomains: cfg.trustedDomains.filter((d) => d !== host)
+      })
+    },
+    async addUserWatchedDomain(host: string): Promise<void> {
+      const cfg = await api.getConfig()
+      if (cfg.userWatchedDomains.includes(host)) return
+      await api.updateConfig({
+        userWatchedDomains: [...cfg.userWatchedDomains, host]
+      })
+    },
+    async removeUserWatchedDomain(host: string): Promise<void> {
+      const cfg = await api.getConfig()
+      await api.updateConfig({
+        userWatchedDomains: cfg.userWatchedDomains.filter((d) => d !== host)
       })
     }
   }

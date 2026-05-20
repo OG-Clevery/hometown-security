@@ -29,6 +29,26 @@
         <ul id="trusted-list"></ul>
       </section>
 
+      <section class="watched" id="watched-section">
+        <h2>Watch another AI site</h2>
+        <p class="watched-hint">
+          Add a hostname (e.g. <code>chat.mistral.ai</code>) to run the sanitizer there too.
+        </p>
+        <div class="watched-input-row">
+          <input
+            type="text"
+            id="watched-input"
+            placeholder="hostname"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+          />
+          <button class="secondary" id="watched-add-btn">Watch</button>
+        </div>
+        <p class="watched-error" id="watched-error" hidden></p>
+        <ul id="watched-list"></ul>
+      </section>
+
       <section class="anomaly" id="anomaly-section" hidden>
         <h2>Unexpected device profile</h2>
         <p>Your device signature doesn't match the anchored profile.</p>

@@ -141,6 +141,47 @@ describe('storage', () => {
     expect(cfg.trustedDomains).toEqual([])
   })
 
+  it('default config seeds userWatchedDomains as an empty array', async () => {
+    const s = createStorage(createMemoryAdapter())
+    const cfg = await s.getConfig()
+    expect(cfg.userWatchedDomains).toEqual([])
+  })
+
+  it('getConfig backfills userWatchedDomains for legacy records (pre-Watched-Domains)', async () => {
+    const adapter = createMemoryAdapter()
+    // Legacy record that already has trustedDomains but no userWatchedDomains
+    await adapter.set('config', {
+      schemaVersion: 1,
+      protectedDomains: ['stripe.com'],
+      aiDomains: ['claude.ai'],
+      scoreThreshold: 5,
+      enabled: true,
+      trustedDomains: ['notion.so']
+    })
+    const s = createStorage(adapter)
+    const cfg = await s.getConfig()
+    expect(cfg.userWatchedDomains).toEqual([])
+    // Existing trustedDomains preserved exactly
+    expect(cfg.trustedDomains).toEqual(['notion.so'])
+  })
+
+  it('user-watched domain helpers add, dedupe, and remove without disturbing other fields', async () => {
+    const s = createStorage(createMemoryAdapter())
+    await s.addUserWatchedDomain('chat.mistral.ai')
+    await s.addUserWatchedDomain('chat.mistral.ai') // duplicate add is a no-op
+    expect((await s.getConfig()).userWatchedDomains).toEqual(['chat.mistral.ai'])
+    await s.addUserWatchedDomain('poe.com')
+    expect((await s.getConfig()).userWatchedDomains).toEqual([
+      'chat.mistral.ai',
+      'poe.com'
+    ])
+    await s.removeUserWatchedDomain('chat.mistral.ai')
+    expect((await s.getConfig()).userWatchedDomains).toEqual(['poe.com'])
+    // Removing a host not in the list is a no-op (graceful)
+    await s.removeUserWatchedDomain('nonexistent.example')
+    expect((await s.getConfig()).userWatchedDomains).toEqual(['poe.com'])
+  })
+
   it('trusted domain helpers add, check, and remove without duplicates', async () => {
     const s = createStorage(createMemoryAdapter())
     expect(await s.isTrustedDomain('claude.ai')).toBe(false)

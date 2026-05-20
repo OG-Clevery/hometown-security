@@ -105,6 +105,51 @@ duplicate them.
 
 ---
 
+## User Watched Domains (per-host opt-in for the sanitizer)
+The user can extend the built-in `aiDomains` list at runtime by adding
+hostnames in the popup's Watch another AI site section. Each addition
+triggers a real Chrome native permission prompt — host access is
+**not** granted at install time.
+
+- Storage: `config.userWatchedDomains: string[]` in
+  `chrome.storage.local`
+- Add flow (popup):
+  1. User types hostname in the input
+  2. Click `Watch` (or press Enter)
+  3. Popup validates the hostname locally (must look like an FQDN, not
+     already in `aiDomains` or `userWatchedDomains`)
+  4. `chrome.permissions.request({ origins: ['https://host/*'] })` →
+     Chrome renders its native permission prompt
+  5. On approval: write to storage; the background worker sees the
+     storage change and calls `chrome.scripting.registerContentScripts`
+     for that host with the canonical `content.ts` bundle
+  6. On denial: storage and permissions unchanged
+- Remove flow (popup):
+  1. Click × next to entry
+  2. `storage.removeUserWatchedDomain(host)` (background worker
+     unregisters the content script on the next sync)
+  3. `chrome.permissions.remove({ origins: ['https://host/*'] })` —
+     revoking the per-host grant matches the trust contract
+- Permission scope: `optional_host_permissions: ['https://*/*']` is the
+  capability declaration in the manifest. No host gets access until the
+  user grants it per-host through Chrome's native prompt. The wildcard
+  is the SET of hosts the user CAN choose from, not the set of hosts
+  the extension can actually read.
+- The background worker's `syncUserWatchedScripts()` rebuilds the
+  registered-script set from storage on every change. Hosts in
+  `userWatchedDomains` that lack a `chrome.permissions.contains` grant
+  are SKIPPED — if the user revokes the host permission via Chrome's
+  extension UI (outside our popup), we honour that revocation on the
+  next sync and stop watching the host.
+
+This is opt-in user preference, not learned behaviour. Automated
+"detect that the user uses host X and silently start watching it" is
+explicitly rejected per
+[ux_philosophy.md](./ux_philosophy.md) §6 (the same control-loop
+completion instinct that rules out persistent telemetry).
+
+---
+
 ## Trusted Domains (per-host allowlist)
 The user's escape hatch when the sanitizer would otherwise be
 repeatedly annoying on a known-safe host (e.g. an internal LLM proxy).

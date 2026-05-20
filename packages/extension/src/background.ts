@@ -17,6 +17,26 @@ const NOTIFICATION_ICON_DATA_URI =
 
 chrome.runtime.onInstalled.addListener(() => {
   console.info('[HomeTown Security] installed')
+  void syncUserWatchedScripts()
+})
+
+chrome.runtime.onStartup.addListener(() => {
+  void syncUserWatchedScripts()
+})
+
+// Storage change → re-sync user-watched content scripts. The popup writes
+// userWatchedDomains directly; this listener picks up the change and either
+// registers new entries or removes ones the user deleted.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local' || !changes.config) return
+  const oldWatched =
+    (changes.config.oldValue as { userWatchedDomains?: string[] } | undefined)
+      ?.userWatchedDomains ?? []
+  const newWatched =
+    (changes.config.newValue as { userWatchedDomains?: string[] } | undefined)
+      ?.userWatchedDomains ?? []
+  if (oldWatched.join('|') === newWatched.join('|')) return
+  void syncUserWatchedScripts()
 })
 
 // webNavigation kept registered to satisfy MV3 rehydration discipline.
@@ -25,6 +45,79 @@ chrome.runtime.onInstalled.addListener(() => {
 chrome.webNavigation.onBeforeNavigate.addListener(() => {
   /* no-op; anchoring runs in content script */
 })
+
+// Programmatic content-script registration for user-watched hosts.
+//
+// Invariants (CLAUDE.md §10, .claude/rules/extension.md):
+// - Only registers scripts for hosts that BOTH appear in userWatchedDomains
+//   AND have a granted chrome.permissions entry. If the user has revoked
+//   the host permission via Chrome's UI, we skip registration even if the
+//   host is still in storage.
+// - Uses the same content-script js paths as the static AI-domain entry
+//   (read from chrome.runtime.getManifest()), so the deterministic bundle
+//   stays canonical — no separate user-domain build artifact.
+// - All script IDs are prefixed `user-watched-` so this function never
+//   touches any static content-scripts registrations (those are managed
+//   by the manifest, not by chrome.scripting).
+async function syncUserWatchedScripts(): Promise<void> {
+  let watched: string[]
+  try {
+    const cfg = await storage.getConfig()
+    watched = cfg.userWatchedDomains
+  } catch {
+    return
+  }
+
+  // Unregister any previously-registered user-watched scripts. This is the
+  // truth table for what should currently be registered; we rebuild from
+  // scratch on every change.
+  try {
+    const existing = await chrome.scripting.getRegisteredContentScripts()
+    const toRemove = existing
+      .filter((s) => s.id?.startsWith('user-watched-'))
+      .map((s) => s.id!)
+      .filter((id): id is string => Boolean(id))
+    if (toRemove.length > 0) {
+      await chrome.scripting.unregisterContentScripts({ ids: toRemove })
+    }
+  } catch {
+    /* nothing to unregister yet */
+  }
+
+  // Pull the canonical content-script js list from the manifest so we
+  // register the same bundle the static content_scripts entry uses.
+  const manifest = chrome.runtime.getManifest()
+  const sanitizerScript = manifest.content_scripts?.[0]
+  const js = sanitizerScript?.js
+  if (!js || js.length === 0) return
+
+  for (const host of watched) {
+    const origin = `https://${host}/*`
+    let hasPermission = false
+    try {
+      hasPermission = await chrome.permissions.contains({ origins: [origin] })
+    } catch {
+      hasPermission = false
+    }
+    if (!hasPermission) continue
+
+    try {
+      await chrome.scripting.registerContentScripts([
+        {
+          id: `user-watched-${host}`,
+          matches: [origin],
+          js,
+          runAt: 'document_idle'
+        }
+      ])
+    } catch (err) {
+      console.warn(
+        `[HomeTown Security] failed to register content script for ${host}`,
+        err
+      )
+    }
+  }
+}
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type === 'get-cached-audio-hash') {

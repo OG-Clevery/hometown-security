@@ -105,6 +105,8 @@ Claude MUST halt and request approval before:
    - `tabs`
    - `webNavigation`
    - `notifications` (approved 2026-05-18 for Session Anchor anomaly signaling — high-confidence stable-signal mismatch only; never on soft drift, paste events, or clipboard activity)
+   - `scripting` (approved 2026-05-19 for User Watched Domains — programmatic content-script registration via `chrome.scripting.registerContentScripts()` ONLY for hosts the user has explicitly added through the popup AND for which Chrome has granted a per-host permission prompt; never auto-inject, never on hosts the user didn't add)
+   - `optional_host_permissions: ['https://*/*']` (approved 2026-05-19 for User Watched Domains — capability declaration only; grants NO host access at install time. Each user-added host triggers `chrome.permissions.request({ origins: ['https://host/*'] })` which Chrome renders as a native per-host prompt the user must explicitly approve. Removal flows must call `chrome.permissions.remove()` to revoke the grant when the user removes the host.)
 4. Adding remote code execution, `eval`, or CDN runtime dependencies
 5. Introducing AI/ML inference (deterministic logic only)
 

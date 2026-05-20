@@ -9,7 +9,12 @@ export default defineManifest({
   name: 'HomeTown Security',
   version: '0.0.0',
   description: 'Zero-cloud, edge-first, deterministic browser security',
-  permissions: ['storage', 'tabs', 'webNavigation', 'notifications'],
+  permissions: ['storage', 'tabs', 'webNavigation', 'notifications', 'scripting'],
+  // Capability declaration only — grants NO host access at install time.
+  // Each user-added Watched Domain triggers a native per-host prompt via
+  // chrome.permissions.request(). See CLAUDE.md §10 + .claude/rules/extension.md
+  // Scripting + Optional Host Permissions Discipline.
+  optional_host_permissions: ['https://*/*'],
   background: {
     service_worker: 'src/background.ts',
     type: 'module'

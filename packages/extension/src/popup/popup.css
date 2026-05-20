@@ -180,6 +180,111 @@ input:focus + .slider {
   color: #ff5252;
 }
 
+.watched {
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.watched h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.watched-hint {
+  margin: 0;
+  font-size: 11px;
+  color: #888;
+  line-height: 1.4;
+}
+
+.watched-hint code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: #ddd;
+  background: #141414;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.watched-input-row {
+  display: flex;
+  gap: 6px;
+}
+
+#watched-input {
+  flex: 1;
+  background: #141414;
+  color: #ddd;
+  border: 1px solid #1f1f1f;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+#watched-input:focus {
+  outline: 2px solid #2a6df4;
+  outline-offset: 2px;
+  border-color: transparent;
+}
+
+.watched-error {
+  margin: 0;
+  font-size: 11px;
+  color: #ff5252;
+}
+
+#watched-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#watched-list:empty {
+  display: none;
+}
+
+#watched-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  background: #141414;
+  border: 1px solid #1f1f1f;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.watched-host {
+  color: #ddd;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.watched-remove {
+  background: transparent;
+  border: none;
+  color: #888;
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 6px;
+  cursor: pointer;
+}
+
+.watched-remove:hover {
+  color: #ff5252;
+}
+
 .anomaly {
   border: 1px solid #2a2a2a;
   border-radius: 8px;

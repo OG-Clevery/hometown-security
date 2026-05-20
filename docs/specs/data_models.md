@@ -58,9 +58,21 @@
     "notion.so"
   ],
   "scoreThreshold": 5,
-  "enabled": true
+  "enabled": true,
+  "trustedDomains": [],
+  "userWatchedDomains": []
 }
 ```
+
+`trustedDomains` is the per-host allowlist for the Clipboard Sanitizer
+modal (user adds via the in-modal "Trust this domain" link; sanitizer
+runs but suppresses UI on listed hosts).
+
+`userWatchedDomains` is the user-added Watched Domains list (popup
+section); the background worker uses `chrome.scripting.registerContentScripts`
+to inject the sanitizer on each entry, gated by a `chrome.permissions`
+grant per host. See [clipboard_sanitizer.md](./clipboard_sanitizer.md)
+§User Watched Domains.
 
 > **Canonical source.** These two domain lists are the single source of truth for `protectedDomains` (Session Anchor scope) and `aiDomains` (Clipboard Sanitizer scope).
 >

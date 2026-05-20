@@ -1,8 +1,17 @@
 # Extension Rules — HomeTown Security
 
 - Must follow Manifest V3 constraints strictly
-- Only allowed permissions: `storage`, `tabs`, `webNavigation`, `notifications`
+- Only allowed permissions: `storage`, `tabs`, `webNavigation`, `notifications`, `scripting`
+- Only allowed `optional_host_permissions`: `https://*/*` (capability declaration; never auto-granted)
 - No additional permissions without explicit founder approval
+
+## Scripting + Optional Host Permissions Discipline
+- `scripting` is used ONLY to register/unregister content scripts for hosts the user has explicitly added through the popup's Watched Domains section
+- Never auto-inject or auto-register on hosts the user didn't add
+- Never use `chrome.scripting.executeScript` to run arbitrary code outside the registered content-script flow
+- Each user-added host MUST go through `chrome.permissions.request({ origins: ['https://host/*'] })` first; on denial, do nothing
+- Removal of a watched host MUST call `chrome.permissions.remove()` to revoke the per-host grant — leftover host permissions are a trust-contract violation
+- The optional-host-permissions wildcard (`https://*/*`) declares capability only; no host has access until the user grants it per-host via the native Chrome prompt
 
 ## Notification Discipline
 - `chrome.notifications.create` may fire ONLY on stable-signal mismatch in the Session Anchor flow
