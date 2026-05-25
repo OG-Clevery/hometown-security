@@ -1,4 +1,4 @@
-// Real-paste E2E demo — exercises the Clipboard Sanitizer via genuine
+// Real-paste E2E demo — exercises HomeTown Clipboard via genuine
 // system-clipboard writes + simulated Ctrl+V, so we see what an actual
 // user would see: the textarea fills (or doesn't), the modal blocks
 // insertion via event.preventDefault, and each modal choice plus the

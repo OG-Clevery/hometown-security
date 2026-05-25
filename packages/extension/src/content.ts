@@ -1,4 +1,4 @@
-// HomeTown Security — Clipboard Sanitizer content script.
+// HomeTown Security — HomeTown Clipboard content script.
 // Runs on approved AI domains (see manifest.config.ts content_scripts).
 // On paste of a high-risk payload: routes through Trusted Domains (silent
 // allow) or the Sanitizer modal. Modal choices: sanitize, allow once, or
