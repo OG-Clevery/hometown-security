@@ -10,10 +10,12 @@
 ---
 
 ## 1. Project Philosophy & Core Stack
-- **Purpose:** Zero-Cloud, Edge-First, Zero-Surveillance Security Layer
-- **Codename:** Vanguard (internal engine codename only — product name is HomeTown Security)
-- **Tech Stack:** pnpm monorepo, Chrome MV3 Extension (TypeScript + Vite), Rust daemon (Phase 3+ only)
-- **Privacy Contract:** No telemetry, no outbound network calls, no remote inference — 100% local execution
+- **Suite:** HomeTown Security Suite — a zero-cloud, edge-first, zero-surveillance security layer with two product lines:
+  - **HomeTown Clipboard** — Chrome MV3 extension for clipboard sanitization on AI-domain pastes (previously codenamed "Clipboard Sanitizer")
+  - **HomeTown Proxy** — Node.js localhost proxy for sanitizing AI-agent traffic (CLI; not yet implemented, see `docs/superpowers/specs/2026-05-24-hometown-suite-restructure-and-core-design.md`)
+- **Internal engine codename:** Vanguard (engine codename only — never user-facing)
+- **Tech Stack:** pnpm monorepo, Chrome MV3 Extension (TypeScript + Vite), Node.js CLI proxy (TypeScript, planned), Rust daemon (Phase 3+ only), shared TypeScript redaction library (`packages/hometown-core`)
+- **Privacy Contract:** No telemetry, no product-initiated outbound network calls, no remote inference — 100% local execution. (The proxy forwards user-initiated requests to a user-configured upstream; that is user-routed traffic, not telemetry.)
 
 ---
 
@@ -29,12 +31,30 @@
 ---
 
 ## 3. Architecture & Runtime Constraints
-- Phases 1–2: browser-only (Web APIs, Web Crypto, chrome.storage.local)
+
+### 3a. Extension constraints (`packages/extension`, HomeTown Clipboard)
+- Phases 1–2: browser-only (Web APIs, Web Crypto, `chrome.storage.local`)
 - No Native Messaging until Phase 3
 - Event-driven only — no polling, no persistent loops
 - Clipboard analysis must complete within one animation frame
 - No broad DOM monitoring (MutationObserver only if tightly scoped + temporary)
 - No remote code execution (no `eval`, no `Function()`, no CDN runtime deps)
+
+### 3b. Core library constraints (`packages/hometown-core`)
+- Pure TypeScript, ESM only, strict mode
+- **Runtime-agnostic:** no `fs`, no `process`, no `Buffer`, no `setImmediate`, no Node-only globals; no `window`, no `document`, no `chrome.*`, no browser-only globals
+- No I/O, no logging, no timing instrumentation, no environment-detection branching
+- Pure deterministic functions only
+- Built with `tsc` only — no bundler at the library level (see hard rules in the design doc)
+- All detection patterns sourced from `docs/specs/detection_patterns.md`
+
+### 3c. Proxy constraints (`packages/proxy`, HomeTown Proxy — planned)
+- Node.js ≥ 20, TypeScript strict, ESM only
+- Listener bound to **loopback only** (never `0.0.0.0`, never external interface)
+- Forwards to user-configured upstream URL — user-routed, not telemetry
+- Stream passthrough; no full-body buffering
+- Per-request sanitization budget < 10 ms; on timeout/error/memory pressure, **fail open** and emit a `[CRITICAL WARNING: SANITIZER BYPASSED]` line to stderr
+- Local-only JSON-lines logging; never logs raw secrets or full payloads
 
 ---
 
@@ -51,6 +71,7 @@
 - Diagnostics must be ephemeral and session-scoped
 - Clipboard data must never be stored to disk
 - Prefer transient in-memory processing
+- HomeTown Proxy logs are local-only JSON-lines (`./hometown-sanitizer.log`); never raw payloads, never secrets
 
 ---
 
@@ -74,6 +95,7 @@
 - All dependencies require clear justification
 - No large frameworks for simple logic
 - Human approval required for bundle-impacting additions
+- `packages/hometown-core` must have zero or near-zero runtime dependencies and must NOT include any bundler in its `dependencies` or `devDependencies` (enforced by `package-invariants.test.ts`)
 
 ---
 
@@ -98,7 +120,7 @@
 ## 10. Human Approval (STOP CONDITIONS)
 Claude MUST halt and request approval before:
 
-1. Modifying system networking (proxy, firewall, routing tables, pfctl, netsh)
+1. Modifying **system-level** networking (proxy daemons, firewall rules, routing tables, `pfctl`, `netsh`, OS-level VPN configuration). Opening a localhost loopback listener for the HomeTown Proxy is **permitted** and does NOT trip this stop — it does not modify system networking.
 2. Writing filesystem modification scripts in the Rust daemon
 3. Expanding extension permissions beyond:
    - `storage`
