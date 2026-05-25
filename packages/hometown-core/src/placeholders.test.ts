@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { PLACEHOLDERS } from './placeholders'
+import { PLACEHOLDERS } from './placeholders.js'
 
 describe('PLACEHOLDERS', () => {
   it('exports a frozen object so consumers cannot mutate the constants at runtime', () => {

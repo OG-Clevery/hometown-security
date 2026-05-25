@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sanitize } from './sanitize'
+import { sanitize } from './sanitize.js'
 
 describe('performance: bounded latency on realistic inputs', () => {
   it('processes a 50KB input with embedded secrets in under 50ms', () => {

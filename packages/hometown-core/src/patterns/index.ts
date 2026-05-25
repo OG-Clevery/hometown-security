@@ -5,7 +5,7 @@
 // header (see ./stripe.ts), then add it to PATTERNS below. Place
 // more-specific patterns before more-general ones — order determines who
 // wins on overlapping matches.
-import { stripeLiveKeyPattern } from './stripe'
+import { stripeLiveKeyPattern } from './stripe.js'
 
 export interface Pattern {
   readonly name: string

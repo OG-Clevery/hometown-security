@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { stripeLiveKeyPattern } from './stripe'
-import { PLACEHOLDERS } from '../placeholders'
+import { stripeLiveKeyPattern } from './stripe.js'
+import { PLACEHOLDERS } from '../placeholders.js'
 
 describe('stripeLiveKeyPattern', () => {
   it('exposes a name matching the detection_patterns.md category', () => {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { sanitize } from './sanitize'
-import { PATTERNS } from './patterns'
+import { sanitize } from './sanitize.js'
+import { PATTERNS } from './patterns/index.js'
 
 const LIVE_A = 'sk_live_51AbCdEfGhIjKlMnOpQrStUvWxYz'
 const LIVE_B = 'sk_live_99ZzYyXxWwVvUuTtSsRrQqPpOoNn'

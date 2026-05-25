@@ -13,7 +13,7 @@
 // and examples — they are NOT secrets. The sk_live_ prefix in this matcher
 // guarantees test keys are never matched. See detection_patterns.md
 // "Stripe Test (EXPLICIT EXCLUSION)" section.
-import { PLACEHOLDERS } from '../placeholders'
+import { PLACEHOLDERS } from '../placeholders.js'
 
 export const stripeLiveKeyPattern = Object.freeze({
   name: 'stripe.live_key' as const,

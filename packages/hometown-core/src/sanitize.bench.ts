@@ -1,5 +1,5 @@
 import { bench, describe } from 'vitest'
-import { sanitize } from './sanitize'
+import { sanitize } from './sanitize.js'
 
 const chunk =
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. ' +

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { sanitize } from './sanitize'
-import { PLACEHOLDERS } from './placeholders'
+import { sanitize } from './sanitize.js'
+import { PLACEHOLDERS } from './placeholders.js'
 
 const LIVE_KEY_A = 'sk_live_51AbCdEfGhIjKlMnOpQrStUvWxYz'
 const LIVE_KEY_B = 'sk_live_99ZzYyXxWwVvUuTtSsRrQqPpOoNn'

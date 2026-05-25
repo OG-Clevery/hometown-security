@@ -1,4 +1,4 @@
-import { PATTERNS } from './patterns'
+import { PATTERNS } from './patterns/index.js'
 
 export interface SanitizeOptions {
   /**
