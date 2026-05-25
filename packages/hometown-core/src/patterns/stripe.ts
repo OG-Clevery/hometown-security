@@ -15,8 +15,8 @@
 // "Stripe Test (EXPLICIT EXCLUSION)" section.
 import { PLACEHOLDERS } from '../placeholders'
 
-export const stripeLiveKeyPattern = {
+export const stripeLiveKeyPattern = Object.freeze({
   name: 'stripe.live_key' as const,
   matcher: /sk_live_[a-zA-Z0-9]{24,}/g,
   placeholder: PLACEHOLDERS.STRIPE_KEY
-} as const
+} as const)
