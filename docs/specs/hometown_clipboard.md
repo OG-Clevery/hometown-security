@@ -1,4 +1,4 @@
-# Clipboard Sanitizer Specification
+# HomeTown Clipboard — Specification
 
 ## Purpose
 Prevent accidental leakage of sensitive data (API keys, PII, financial

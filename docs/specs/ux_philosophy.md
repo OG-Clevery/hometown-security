@@ -19,7 +19,7 @@ manufacture noise to justify the product's existence — the exact failure
 mode that made legacy antivirus tools annoying enough that users started
 disabling them. Restraint is the position.
 
-The two product affordances that *do* exist (the Clipboard Sanitizer modal and
+The two product affordances that *do* exist (the HomeTown Clipboard modal and
 the Session Anchor anomaly notification) are scarce by design. If we make
 them less scarce, they stop signaling anything.
 
@@ -66,7 +66,7 @@ zero tolerance.
 
 The product is allowed to interrupt the user in exactly two places:
 
-1. **Clipboard Sanitizer modal** (on AI domains, paste of high-confidence
+1. **HomeTown Clipboard modal** (on AI domains, paste of high-confidence
    sensitive content). One in-modal explanation surface — the redacted
    preview of *what* was detected (kind + masked token). Single line.
    No score, no risk-level, no metrics dashboard. Default action is

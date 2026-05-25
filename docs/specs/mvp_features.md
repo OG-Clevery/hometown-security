@@ -14,7 +14,7 @@ See: [session_anchor.md](./session_anchor.md)
 
 ---
 
-### 2. Clipboard Sanitizer
+### 2. HomeTown Clipboard
 A deterministic, event-driven paste interception system that detects and optionally sanitizes sensitive data before it is pasted into AI tools or bulk-ingestion interfaces.
 
 - Activates only on approved AI domains (see [data_models.md](./data_models.md))
@@ -22,7 +22,7 @@ A deterministic, event-driven paste interception system that detects and optiona
 - Defaults to low-friction UX: "Continue Paste" is always the default action
 
 See:
-- [clipboard_sanitizer.md](./clipboard_sanitizer.md)
+- [hometown_clipboard.md](./hometown_clipboard.md)
 - [heuristics.md](./heuristics.md)
 - [detection_patterns.md](./detection_patterns.md)
 
