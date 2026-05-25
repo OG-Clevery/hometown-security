@@ -50,7 +50,8 @@
 
 ### 3c. Proxy constraints (`packages/proxy`, HomeTown Proxy — planned)
 - Node.js ≥ 20, TypeScript strict, ESM only
-- Listener bound to **loopback only** (never `0.0.0.0`, never external interface)
+- Listener bound to **loopback only** (never `0.0.0.0`, never external interface). Permitted port range: **1024–65535** (unprivileged ports only — never bind to privileged ports)
+- Event-driven request handling; no polling loops
 - Forwards to user-configured upstream URL — user-routed, not telemetry
 - Stream passthrough; no full-body buffering
 - Per-request sanitization budget < 10 ms; on timeout/error/memory pressure, **fail open** and emit a `[CRITICAL WARNING: SANITIZER BYPASSED]` line to stderr
@@ -67,7 +68,7 @@
 ---
 
 ## 5. Privacy & Data Constraints
-- No persistent behavioral logging
+- No persistent behavioral logging (extension/core only — no clipboard events, no user-behavior traces)
 - Diagnostics must be ephemeral and session-scoped
 - Clipboard data must never be stored to disk
 - Prefer transient in-memory processing
@@ -120,7 +121,7 @@
 ## 10. Human Approval (STOP CONDITIONS)
 Claude MUST halt and request approval before:
 
-1. Modifying **system-level** networking (proxy daemons, firewall rules, routing tables, `pfctl`, `netsh`, OS-level VPN configuration). Opening a localhost loopback listener for the HomeTown Proxy is **permitted** and does NOT trip this stop — it does not modify system networking.
+1. Modifying **system-level** networking (proxy daemons, firewall rules, routing tables, `pfctl`, `netsh`, OS-level VPN configuration). Opening a localhost loopback listener for the HomeTown Proxy is **permitted** within the port range defined in §3c (unprivileged ports 1024–65535) and does NOT trip this stop — it does not modify system networking.
 2. Writing filesystem modification scripts in the Rust daemon
 3. Expanding extension permissions beyond:
    - `storage`
