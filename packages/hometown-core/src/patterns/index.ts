@@ -21,6 +21,7 @@ import { openaiLegacyKeyPattern } from './openai-legacy.js'
 import { openaiProjectKeyPattern } from './openai-project.js'
 import { openrouterApiKeyPattern } from './openrouter.js'
 import { pemPrivateKeyBlockPattern } from './pem.js'
+import { pypiTokenPattern } from './pypi.js'
 import { slackTokenPattern } from './slack.js'
 import { stripeLiveKeyPattern } from './stripe.js'
 
@@ -72,5 +73,6 @@ export const PATTERNS: readonly Pattern[] = Object.freeze([
   jwtPattern,
   googleApiKeyPattern,
   slackTokenPattern,
-  npmTokenPattern
+  npmTokenPattern,
+  pypiTokenPattern
 ])

@@ -12,6 +12,7 @@ import { PATTERNS } from './patterns/index.js'
 
 /** One positive sample per registered pattern, keyed by pattern name. */
 const SAMPLES: Readonly<Record<string, string>> = Object.freeze({
+  'pypi.token': 'pypi-AgEIcHlwaS5vcmc' + 'a'.repeat(50),
   'npm.token': 'npm_' + 'a'.repeat(36),
   'slack.token': 'xoxb-' + '1234567890-abcdefghij',
   'google.api_key': 'AIza' + 'a'.repeat(35),
