@@ -12,6 +12,7 @@ import { PATTERNS } from './patterns/index.js'
 
 /** One positive sample per registered pattern, keyed by pattern name. */
 const SAMPLES: Readonly<Record<string, string>> = Object.freeze({
+  'anthropic.api_key': 'sk-ant-api03-' + 'a'.repeat(90),
   'pem.private_key_block': '-----BEGIN RSA PRIVATE KEY-----\nMIIEfakefake==\n-----END RSA PRIVATE KEY-----',
   'db.connection_string': 'postgres://app:Xk9mPq2Lr@db.internal:5432/prod',
   'stripe.live_key': 'sk_live_51AbCdEfGhIjKlMnOpQrStUvWxYz'
