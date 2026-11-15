@@ -12,6 +12,7 @@ import { PATTERNS } from './patterns/index.js'
 
 /** One positive sample per registered pattern, keyed by pattern name. */
 const SAMPLES: Readonly<Record<string, string>> = Object.freeze({
+  'pii.bulk_email': 'a@x.com, b@x.com, c@x.com, d@x.com, e@x.com',
   'pii.us_routing': 'routing 021000021',
   'pii.credit_card': '4111111111111111',
   'pii.us_ssn': '123-45-6789',

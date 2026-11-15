@@ -14,6 +14,7 @@ import { anthropicApiKeyPattern } from './anthropic.js'
 import { awsAccessKeyIdPattern } from './aws-access-key.js'
 import { awsSecretAssignmentPattern } from './aws-secret-assignment.js'
 import { awsSecretProximityPattern } from './aws-secret-proximity.js'
+import { bulkEmailPattern } from './bulk-email.js'
 import { creditCardPattern } from './credit-card.js'
 import { dbConnectionStringPattern } from './db.js'
 import { genericSecretAssignmentPattern } from './generic-secret.js'
@@ -99,5 +100,6 @@ export const PATTERNS: readonly Pattern[] = Object.freeze([
   awsSecretProximityPattern,
   usSsnPattern,
   creditCardPattern,
-  usRoutingPattern
+  usRoutingPattern,
+  bulkEmailPattern
 ])
