@@ -12,6 +12,7 @@
 // String.prototype.replace / match / matchAll reset lastIndex and are safe.
 import { anthropicApiKeyPattern } from './anthropic.js'
 import { dbConnectionStringPattern } from './db.js'
+import { openaiProjectKeyPattern } from './openai-project.js'
 import { pemPrivateKeyBlockPattern } from './pem.js'
 import { stripeLiveKeyPattern } from './stripe.js'
 
@@ -54,5 +55,6 @@ export const PATTERNS: readonly Pattern[] = Object.freeze([
   pemPrivateKeyBlockPattern,
   dbConnectionStringPattern,
   anthropicApiKeyPattern,
+  openaiProjectKeyPattern,
   stripeLiveKeyPattern
 ])
