@@ -39,13 +39,18 @@ export interface RegexPattern {
   /** Only applied when sanitize() is called with { strict: true }. */
   readonly strictOnly?: boolean
   /**
-   * Optional replacer passed to String.prototype.replace in place of the
-   * placeholder. Return the match unchanged to decline a candidate. Must be
-   * pure.
+   * Optional replacer used in place of the placeholder. Return `match`
+   * unchanged to decline a candidate. Must be pure. `groups` holds the
+   * capture groups (unmatched optional groups as ''). `context` gives the
+   * match offset and the whole input, for proximity rules.
    */
-  // Method syntax on purpose: implementations declare only the capture
-  // groups they use, e.g. replace(match, password) { ... }.
-  replace?(match: string, ...groups: string[]): string
+  readonly replace?: (match: string, groups: readonly string[], context: MatchContext) => string
+}
+
+/** Where a regex match sits in the text being sanitized. */
+export interface MatchContext {
+  readonly offset: number
+  readonly input: string
 }
 
 /**

@@ -23,7 +23,8 @@ export const dbConnectionStringPattern: RegexPattern = Object.freeze({
   name: 'db.connection_string',
   matcher: /(?:postgres(?:ql)?|mongodb(?:\+srv)?|mysql|rediss?):\/\/[^:@/\s]+:([^@/\s]+)@\S+/g,
   placeholder: PLACEHOLDERS.DB_URI,
-  replace(match: string, password: string): string {
+  replace(match: string, groups: readonly string[]): string {
+    const password = groups[0] ?? ''
     if (password.length < 6 || DB_PASSWORD_PLACEHOLDER.test(password)) return match
     return PLACEHOLDERS.DB_URI
   }

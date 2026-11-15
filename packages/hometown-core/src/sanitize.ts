@@ -1,4 +1,4 @@
-import { PATTERNS, type Pattern } from './patterns/index.js'
+import { PATTERNS, type MatchContext, type Pattern } from './patterns/index.js'
 
 export interface SanitizeOptions {
   /**
@@ -68,7 +68,7 @@ export function applyPatterns(
         replacer === undefined
           ? result.replace(pattern.matcher, pattern.placeholder)
           : result.replace(pattern.matcher, (match: string, ...args: unknown[]) =>
-              replacer.call(pattern, match, ...captureGroups(args))
+              replacer(match, captureGroups(args), matchContext(args))
             )
     } else {
       result = pattern.apply(result)
@@ -77,10 +77,23 @@ export function applyPatterns(
   return result
 }
 
-// String.prototype.replace passes (match, ...groups, offset, input[, named]).
-// Return only the capture groups, with unmatched optional groups as ''.
+// String.prototype.replace calls the replacer with
+// (match, ...groups, offset, input[, namedGroups]). Groups are strings or
+// undefined, so the first number is always the offset.
+function offsetIndex(args: readonly unknown[]): number {
+  return args.findIndex((a) => typeof a === 'number')
+}
+
 function captureGroups(args: readonly unknown[]): string[] {
-  const offsetIndex = args.findIndex((a) => typeof a === 'number')
-  const groups = offsetIndex === -1 ? args : args.slice(0, offsetIndex)
-  return groups.map((g) => (typeof g === 'string' ? g : ''))
+  return args.slice(0, offsetIndex(args)).map((g) => (typeof g === 'string' ? g : ''))
+}
+
+function matchContext(args: readonly unknown[]): MatchContext {
+  const i = offsetIndex(args)
+  const offset = args[i]
+  const input = args[i + 1]
+  return {
+    offset: typeof offset === 'number' ? offset : 0,
+    input: typeof input === 'string' ? input : ''
+  }
 }

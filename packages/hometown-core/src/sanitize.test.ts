@@ -125,8 +125,17 @@ describe('sanitize()', () => {
       name: 'test.replacer',
       matcher: /(key=)(\w{6,})/g,
       placeholder: '[REDACTED_VALUE]',
-      replace(_match: string, prefix: string, value: string) {
-        return value === 'public' ? _match : `${prefix}[REDACTED_VALUE]`
+      replace(match: string, groups: readonly string[]) {
+        return groups[1] === 'public' ? match : `${groups[0] ?? ''}[REDACTED_VALUE]`
+      }
+    })
+    const contextual: RegexPattern = Object.freeze({
+      kind: 'regex',
+      name: 'test.context',
+      matcher: /\d{3}/g,
+      placeholder: '[REDACTED_NEAR]',
+      replace(match: string, _groups: readonly string[], ctx: { offset: number; input: string }) {
+        return /near/.test(ctx.input.slice(Math.max(0, ctx.offset - 6), ctx.offset)) ? '[REDACTED_NEAR]' : match
       }
     })
     const strictOnly: RegexPattern = Object.freeze({
@@ -151,6 +160,10 @@ describe('sanitize()', () => {
       expect(applyPatterns('key=secret1 key=public', [regexReplacer])).toBe(
         'key=[REDACTED_VALUE] key=public'
       )
+    })
+
+    it('gives a replacer the match offset and the whole input', () => {
+      expect(applyPatterns('near 123 far 456', [contextual])).toBe('near [REDACTED_NEAR] far 456')
     })
 
     it('skips strictOnly patterns by default and applies them with { strict: true }', () => {
