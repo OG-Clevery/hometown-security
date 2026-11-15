@@ -27,6 +27,7 @@ import { openaiProjectKeyPattern } from './openai-project.js'
 import { openrouterApiKeyPattern } from './openrouter.js'
 import { pemPrivateKeyBlockPattern } from './pem.js'
 import { pypiTokenPattern } from './pypi.js'
+import { usRoutingPattern } from './routing.js'
 import { sendgridApiKeyPattern } from './sendgrid.js'
 import { slackTokenPattern } from './slack.js'
 import { squareOauthPattern } from './square.js'
@@ -97,5 +98,6 @@ export const PATTERNS: readonly Pattern[] = Object.freeze([
   genericSecretAssignmentPattern,
   awsSecretProximityPattern,
   usSsnPattern,
-  creditCardPattern
+  creditCardPattern,
+  usRoutingPattern
 ])
