@@ -20,6 +20,7 @@ import { openaiLegacyKeyPattern } from './openai-legacy.js'
 import { openaiProjectKeyPattern } from './openai-project.js'
 import { openrouterApiKeyPattern } from './openrouter.js'
 import { pemPrivateKeyBlockPattern } from './pem.js'
+import { slackTokenPattern } from './slack.js'
 import { stripeLiveKeyPattern } from './stripe.js'
 
 /** A regex pattern, applied with String.prototype.replace. */
@@ -68,5 +69,6 @@ export const PATTERNS: readonly Pattern[] = Object.freeze([
   awsAccessKeyIdPattern,
   githubTokenPattern,
   jwtPattern,
-  googleApiKeyPattern
+  googleApiKeyPattern,
+  slackTokenPattern
 ])
