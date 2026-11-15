@@ -26,10 +26,31 @@ describe('PLACEHOLDERS', () => {
       'SSN',
       'CREDIT_CARD',
       'DB_URI',
-      'SECRET'
+      'SECRET',
+      'NPM_TOKEN',
+      'PYPI_TOKEN',
+      'SENDGRID_KEY',
+      'TWILIO_KEY',
+      'SQUARE_TOKEN',
+      'NEW_RELIC_KEY',
+      'PRIVATE_KEY',
+      'JWT',
+      'EMAIL_LIST',
+      'ROUTING_NUMBER'
     ] as const
     for (const key of required) {
       expect(PLACEHOLDERS).toHaveProperty(key)
+    }
+  })
+
+  it('maps every key to a distinct string (no two categories share a placeholder)', () => {
+    const values = Object.values(PLACEHOLDERS)
+    expect(new Set(values).size).toBe(values.length)
+  })
+
+  it('derives each value from its key: [REDACTED_<KEY>]', () => {
+    for (const [key, value] of Object.entries(PLACEHOLDERS)) {
+      expect(value).toBe(`[REDACTED_${key}]`)
     }
   })
 
