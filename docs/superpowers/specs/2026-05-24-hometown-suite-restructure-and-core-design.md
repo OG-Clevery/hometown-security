@@ -182,10 +182,12 @@ Strict, fixed strings — no per-match suffixes, no truncation hints, no charact
 - `[REDACTED_GITHUB_TOKEN]`
 - `[REDACTED_OPENAI_KEY]`, `[REDACTED_ANTHROPIC_KEY]`, `[REDACTED_OPENROUTER_KEY]`
 - `[REDACTED_GOOGLE_API_KEY]`, `[REDACTED_SLACK_TOKEN]`
-- `[REDACTED_SSN]` *(pending addition to `detection_patterns.md`)*
-- `[REDACTED_CREDIT_CARD]` *(pending addition to `detection_patterns.md`)*
+- `[REDACTED_SSN]`
+- `[REDACTED_CREDIT_CARD]`
 - `[REDACTED_DB_URI]`
 - `[REDACTED_SECRET]` (high-entropy / strict-mode catch-all)
+- `[REDACTED_NPM_TOKEN]`, `[REDACTED_PYPI_TOKEN]`, `[REDACTED_SENDGRID_KEY]`, `[REDACTED_TWILIO_KEY]`, `[REDACTED_SQUARE_TOKEN]`, `[REDACTED_NEW_RELIC_KEY]` *(added 2026-11-15, pattern-port plan)*
+- `[REDACTED_PRIVATE_KEY]`, `[REDACTED_JWT]`, `[REDACTED_EMAIL_LIST]`, `[REDACTED_ROUTING_NUMBER]` *(added 2026-11-15, pattern-port plan)*
 
 If `detection_patterns.md` adds a category, this list is updated in lock-step.
 
