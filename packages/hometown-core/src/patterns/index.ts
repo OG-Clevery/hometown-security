@@ -11,6 +11,7 @@
 // .exec(), whose results depend on the regex's mutable lastIndex.
 // String.prototype.replace / match / matchAll reset lastIndex and are safe.
 import { anthropicApiKeyPattern } from './anthropic.js'
+import { awsAccessKeyIdPattern } from './aws-access-key.js'
 import { dbConnectionStringPattern } from './db.js'
 import { openaiLegacyKeyPattern } from './openai-legacy.js'
 import { openaiProjectKeyPattern } from './openai-project.js'
@@ -60,5 +61,6 @@ export const PATTERNS: readonly Pattern[] = Object.freeze([
   openaiProjectKeyPattern,
   openrouterApiKeyPattern,
   stripeLiveKeyPattern,
-  openaiLegacyKeyPattern
+  openaiLegacyKeyPattern,
+  awsAccessKeyIdPattern
 ])
