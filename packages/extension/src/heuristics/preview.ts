@@ -49,7 +49,7 @@ const RULES: ReadonlyArray<Rule> = [
       return match[1] + '•'.repeat(Math.min(8, match[2].length)) + match[3]
     }
   },
-  { kind: 'JWT', re: /eyJ[a-zA-Z0-9_-]+\.eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+/, mask: maskMiddle },
+  { kind: 'JWT', re: /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/, mask: maskMiddle },
   { kind: 'US Social Security Number', re: /\b\d{3}-\d{2}-\d{4}\b/, mask: () => 'XXX-XX-XXXX' },
   {
     kind: 'Credit card number',

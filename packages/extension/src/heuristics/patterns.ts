@@ -24,6 +24,11 @@ function countMatches(text: string, regex: RegExp): number {
 export const DB_PASSWORD_PLACEHOLDER =
   /^(pass(?:word)?|secret|user(?:name)?|admin|your[-_]?password|<[^>]*>|\$\{[^}]*\}|\{[^}]*\}|x{3,}|\.{3,})$/i
 
+// Shared with sanitize.ts so detection and redaction agree. Group 1 is the
+// 40-char value; the trailing lookahead rejects 41+ char runs.
+export const AWS_SECRET_ASSIGNMENT =
+  /(aws_secret_access_key\s*[:=]\s*['"]?)([A-Za-z0-9/+=]{40})(?![A-Za-z0-9/+=])/gi
+
 function isCsvLike(text: string): boolean {
   const lines = text.split('\n').filter((l) => l.trim())
   if (lines.length < 5) return false
@@ -136,6 +141,16 @@ export const PATTERNS: ReadonlyArray<Pattern> = [
         /-----BEGIN [A-Z][A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----[\s\S]*?-----END [A-Z][A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----/g
       )
   },
+  // AWS secret access key in its canonical assignment form
+  // (AWS_SECRET_ACCESS_KEY=<40>). High confidence: vendor-specific key name
+  // plus exact length. The proximity heuristic below stays low-weight for
+  // bare 40-char runs. Added in the 2026-11-15 hotfix.
+  {
+    id: 'aws-secret-assignment',
+    priority: 10,
+    weight: 5,
+    scan: (t) => countMatches(t, AWS_SECRET_ASSIGNMENT)
+  },
   // DB connection string with credentials embedded. Match only when
   // `user:pass@host` is present AND the password segment is plausibly
   // a real secret — not a documentation placeholder like `pass`,
@@ -193,7 +208,7 @@ export const PATTERNS: ReadonlyArray<Pattern> = [
     priority: 40,
     weight: 3,
     scan: (t) =>
-      countMatches(t, /eyJ[a-zA-Z0-9_-]+\.eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+/g)
+      countMatches(t, /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g)
   },
   {
     id: 'aws-secret',

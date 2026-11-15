@@ -52,6 +52,15 @@ Every entry MUST include:
 - **FP risk:** high in isolation — only score when the proximity rule is satisfied
 - **Negative:** base64 image data, JWT body segments, arbitrary 40-char hashes
 
+### AWS Secret Access Key (assignment form)
+- **Pattern:** `aws_secret_access_key\s*[:=]\s*['"]?([A-Za-z0-9/+=]{40})(?![A-Za-z0-9/+=])` (case-insensitive)
+- **Weight:** +5
+- **Provenance:** AWS credentials file / environment variable name (`AWS_SECRET_ACCESS_KEY`) with the 40-character secret format
+- **FP risk:** low — vendor-specific key name plus exact length
+- **Redaction:** the 40-character value only; the key name, separator and quotes are kept
+- **Negative:** values of 39 or 41+ characters; `aws_secret_access_key=` with an empty or placeholder value
+- **Added:** 2026-11-15 hotfix. Before this, the canonical `AWS_SECRET_ACCESS_KEY=…` line was detected only by the low-confidence proximity heuristic above and never redacted.
+
 ### GitHub PAT / OAuth
 - **Pattern:** `gh[pousr]_[a-zA-Z0-9]{36,}`
 - **Weight:** +5
@@ -136,14 +145,18 @@ Every entry MUST include:
 - **Negative:** `postgres://user:pass@host:5432/db`, `mongodb+srv://admin:<password>@cluster.mongodb.net`, `postgres://host:5432/db` (no credentials embedded)
 
 ### Generic JWT
-- **Pattern:** `eyJ[a-zA-Z0-9_-]+\.eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+`
+- **Pattern:** `(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+`
 - **Weight:** +3
 - **FP risk:** medium — JWTs are commonly shared in dev contexts; weight kept lower to avoid friction
+- **Performance (2026-11-15 hotfix):** the leading lookbehind is required. Without it, a run like `eyJeyJeyJ…` restarts the match at every `eyJ` and backtracks across the whole run each time: quadratic, ~1,170 ms on 50 KB. With it, a match can only start at a token boundary, so the same input takes under 1 ms.
+- **Negative:** 50 KB of repeated `eyJ` with no dots (must not match and must finish fast)
 
 ### Generic high-entropy secret (low-confidence catch-all)
 - **Pattern:** assignment-style match: `(api[_-]?key|secret|token|password)\s*[:=]\s*['"]?[a-zA-Z0-9_-]{20,}['"]?` (case-insensitive)
 - **Weight:** +2
 - **FP risk:** medium — covers obvious assignments without overlapping vendor-specific patterns
+- **Redaction (2026-11-15 hotfix):** replace the **entire** value run (`[a-zA-Z0-9_-]{20,}`) and keep the `key =` prefix and any quotes. An upper bound on the value length must not be used. The previous `{20,256}` bound redacted the first 256 characters and left the rest of a longer secret visible.
+- **Negative:** a value of 19 characters or fewer
 
 ---
 

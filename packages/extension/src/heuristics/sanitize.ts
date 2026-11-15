@@ -4,7 +4,7 @@
 // docs/specs/testing_sanitization.md (S1–S10).
 
 import { luhnValid } from './luhn'
-import { DB_PASSWORD_PLACEHOLDER } from './patterns'
+import { AWS_SECRET_ASSIGNMENT, DB_PASSWORD_PLACEHOLDER } from './patterns'
 
 export const TOKEN_API_KEY = '[REDACTED_API_KEY]'
 export const TOKEN_EMAIL_LIST = '[REDACTED_EMAIL_LIST]'
@@ -21,7 +21,7 @@ const API_KEY_PATTERNS: ReadonlyArray<RegExp> = [
   // Distinctive prefixes
   /AKIA[0-9A-Z]{16}/g,
   /gh[pousr]_[a-zA-Z0-9]{36,}/g,
-  /eyJ[a-zA-Z0-9_-]+\.eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+/g,
+  /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,
   // Phase A vendor expansions
   /AIza[0-9A-Za-z_-]{35}/g,
   /xox[abprs]-[A-Za-z0-9-]{10,}/g,
@@ -68,11 +68,15 @@ export function sanitize(text: string): string {
     result = result.replace(re, TOKEN_API_KEY)
   }
 
-  // Generic secret assignment — redact only the value portion, preserve
-  // surrounding `prefix=` and any quotes. Bounded quantifier {20,256} prevents
-  // backtracking on long alphanum runs.
+  // AWS secret access key assignment — redact only the 40-char value.
+  result = result.replace(AWS_SECRET_ASSIGNMENT, `$1${TOKEN_API_KEY}`)
+
+  // Generic secret assignment — redact the ENTIRE value run, preserve the
+  // surrounding `prefix=` and any quotes. No upper bound: a bound such as
+  // {20,256} leaves the tail of longer secrets visible. The keyword prefix
+  // anchors the match, so an unbounded greedy run stays linear.
   result = result.replace(
-    /((?:api[_-]?key|secret|token|password)\s*[:=]\s*['"]?)([a-zA-Z0-9_-]{20,256})(['"]?)/gi,
+    /((?:api[_-]?key|secret|token|password)\s*[:=]\s*['"]?)([a-zA-Z0-9_-]{20,})(['"]?)/gi,
     `$1${TOKEN_API_KEY}$3`
   )
 

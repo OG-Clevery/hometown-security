@@ -1,0 +1,97 @@
+// Regression tests for the 2026-11-15 hotfix (docs/specs/detection_patterns.md):
+//   1. JWT regex was quadratic on long `eyJ` runs (DoS in the paste handler)
+//   2. Generic secret redaction left the tail of values longer than 256 chars
+//   3. `AWS_SECRET_ACCESS_KEY=<40>` was never redacted (detected only weakly)
+import { describe, it, expect } from 'vitest'
+import { sanitize } from './sanitize'
+import { score } from './score'
+import { buildPreview } from './preview'
+
+const REAL_JWT =
+  'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U'
+const AWS_SECRET = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'
+const BUDGET_MS = 50
+
+function timed(fn: () => void): number {
+  const start = performance.now()
+  fn()
+  return performance.now() - start
+}
+
+describe('hotfix 1: JWT regex is linear on adversarial input', () => {
+  const adversarial = 'eyJ'.repeat(16_667) // ~50 KB, no dots
+
+  it('sanitize() stays under budget and leaves the run untouched', () => {
+    let out = ''
+    expect(timed(() => (out = sanitize(adversarial)))).toBeLessThan(BUDGET_MS)
+    expect(out).toBe(adversarial)
+  })
+
+  it('score() stays under budget', () => {
+    expect(timed(() => score(adversarial))).toBeLessThan(BUDGET_MS)
+  })
+
+  it('buildPreview() stays under budget', () => {
+    expect(timed(() => buildPreview(adversarial))).toBeLessThan(BUDGET_MS)
+  })
+
+  it('still redacts a real JWT', () => {
+    expect(sanitize(`Authorization: Bearer ${REAL_JWT}`)).toBe(
+      'Authorization: Bearer [REDACTED_API_KEY]'
+    )
+  })
+
+  it('still detects and previews a real JWT', () => {
+    expect(score(`token ${REAL_JWT}`)).toBeGreaterThanOrEqual(3)
+    expect(buildPreview(`x ${REAL_JWT}`)?.kind).toBe('JWT')
+  })
+})
+
+describe('hotfix 2: generic secret redacts the whole value', () => {
+  it('leaves no tail on a 300-char value', () => {
+    const value = 'a'.repeat(296) + 'TAIL'
+    expect(sanitize(`password=${value} done`)).toBe('password=[REDACTED_API_KEY] done')
+  })
+
+  it('preserves quotes and prefix', () => {
+    const value = 'b'.repeat(400)
+    expect(sanitize(`api_key: "${value}"`)).toBe('api_key: "[REDACTED_API_KEY]"')
+  })
+
+  it('leaves a 19-char value alone', () => {
+    const input = 'token=' + 'c'.repeat(19)
+    expect(sanitize(input)).toBe(input)
+  })
+
+  it('stays under budget on a single 50 KB value', () => {
+    const input = 'secret=' + 'd'.repeat(50_000)
+    expect(timed(() => sanitize(input))).toBeLessThan(BUDGET_MS)
+  })
+})
+
+describe('hotfix 3: AWS_SECRET_ACCESS_KEY assignment', () => {
+  it('redacts only the value, keeping key name and quotes', () => {
+    expect(sanitize(`AWS_SECRET_ACCESS_KEY=${AWS_SECRET}`)).toBe(
+      'AWS_SECRET_ACCESS_KEY=[REDACTED_API_KEY]'
+    )
+    expect(sanitize(`aws_secret_access_key = "${AWS_SECRET}"`)).toBe(
+      'aws_secret_access_key = "[REDACTED_API_KEY]"'
+    )
+  })
+
+  it('scores at the modal threshold on its own', () => {
+    expect(score(`AWS_SECRET_ACCESS_KEY=${AWS_SECRET}`)).toBeGreaterThanOrEqual(5)
+  })
+
+  it('ignores 39- and 41-char values', () => {
+    for (const v of [AWS_SECRET.slice(0, 39), AWS_SECRET + 'Z']) {
+      const input = `AWS_SECRET_ACCESS_KEY=${v}`
+      expect(sanitize(input)).toBe(input)
+    }
+  })
+
+  it('is idempotent', () => {
+    const once = sanitize(`AWS_SECRET_ACCESS_KEY=${AWS_SECRET}`)
+    expect(sanitize(once)).toBe(once)
+  })
+})
