@@ -12,6 +12,7 @@
 // String.prototype.replace / match / matchAll reset lastIndex and are safe.
 import { anthropicApiKeyPattern } from './anthropic.js'
 import { awsAccessKeyIdPattern } from './aws-access-key.js'
+import { awsSecretAssignmentPattern } from './aws-secret-assignment.js'
 import { dbConnectionStringPattern } from './db.js'
 import { githubTokenPattern } from './github.js'
 import { googleApiKeyPattern } from './google.js'
@@ -87,5 +88,6 @@ export const PATTERNS: readonly Pattern[] = Object.freeze([
   sendgridApiKeyPattern,
   twilioApiKeySidPattern,
   squareOauthPattern,
-  newRelicApiKeyPattern
+  newRelicApiKeyPattern,
+  awsSecretAssignmentPattern
 ])
