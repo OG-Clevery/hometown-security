@@ -12,6 +12,7 @@ import { PATTERNS } from './patterns/index.js'
 
 /** One positive sample per registered pattern, keyed by pattern name. */
 const SAMPLES: Readonly<Record<string, string>> = Object.freeze({
+  'openrouter.api_key': 'sk-or-v1-' + 'b'.repeat(40),
   'openai.project_key': 'sk-proj-' + 'a'.repeat(40),
   'anthropic.api_key': 'sk-ant-api03-' + 'a'.repeat(90),
   'pem.private_key_block': '-----BEGIN RSA PRIVATE KEY-----\nMIIEfakefake==\n-----END RSA PRIVATE KEY-----',
