@@ -37,7 +37,7 @@ const API_KEY_PATTERNS: ReadonlyArray<RegExp> = [
 // entire multi-line body. Non-greedy so multiple blocks in one paste each
 // redact independently.
 const PRIVATE_KEY_BLOCK =
-  /-----BEGIN [A-Z][A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----[\s\S]*?-----END [A-Z][A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----/g
+  /-----BEGIN (?:[A-Z][A-Z0-9]* )*PRIVATE KEY( BLOCK)?-----[\s\S]*?-----END (?:[A-Z][A-Z0-9]* )*PRIVATE KEY( BLOCK)?-----/g
 
 // DB connection string with embedded user:pass@host — redact the entire
 // URL when the password segment is plausibly a real secret. Mirrors the

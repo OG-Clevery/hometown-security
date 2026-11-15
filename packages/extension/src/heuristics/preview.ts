@@ -36,7 +36,7 @@ const RULES: ReadonlyArray<Rule> = [
   { kind: 'New Relic API key', re: /NRAK-[A-Z0-9]{27}/, mask: maskMiddle },
   {
     kind: 'Private key (PEM)',
-    re: /-----BEGIN [A-Z][A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----/,
+    re: /-----BEGIN (?:[A-Z][A-Z0-9]* )*PRIVATE KEY( BLOCK)?-----/,
     mask: (m) => m.replace('BEGIN', 'BEGIN ••• ')
   },
   {

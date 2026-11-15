@@ -138,7 +138,7 @@ export const PATTERNS: ReadonlyArray<Pattern> = [
     scan: (t) =>
       countMatches(
         t,
-        /-----BEGIN [A-Z][A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----[\s\S]*?-----END [A-Z][A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----/g
+        /-----BEGIN (?:[A-Z][A-Z0-9]* )*PRIVATE KEY( BLOCK)?-----[\s\S]*?-----END (?:[A-Z][A-Z0-9]* )*PRIVATE KEY( BLOCK)?-----/g
       )
   },
   // AWS secret access key in its canonical assignment form

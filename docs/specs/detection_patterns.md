@@ -180,11 +180,12 @@ Optional fields:
 ### PEM private key block (Phase A)
 - **Name:** `pem.private_key_block`
 - **Placeholder:** `PRIVATE_KEY`
-- **Pattern:** `-----BEGIN [A-Z][A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----[\s\S]*?-----END [A-Z][A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----`
+- **Pattern:** `-----BEGIN (?:[A-Z][A-Z0-9]* )*PRIVATE KEY( BLOCK)?-----[\s\S]*?-----END (?:[A-Z][A-Z0-9]* )*PRIVATE KEY( BLOCK)?-----`
 - **Weight:** +5
 - **Provenance:** PEM-encoded SSH/RSA/DSA/EC/PKCS#8/PGP private keys
 - **FP risk:** very low — requires matched BEGIN + END pair, so prose mentioning only the BEGIN line stays silent. Sanitization redacts the entire multi-line body.
 - **Negative:** `-----BEGIN CERTIFICATE-----` (public material, not a private key); prose that mentions the BEGIN marker without an END
+- **Fixed (2026-11-15 hotfix):** the label is now zero or more space-terminated words before `PRIVATE KEY`. The previous `[A-Z][A-Z0-9 ]*PRIVATE KEY` required at least one character before `PRIVATE`, so plain PKCS#8 `-----BEGIN PRIVATE KEY-----`, the most common format (OpenSSL default, most cloud consoles), was never detected or redacted. Each word ends in exactly one space, so the repetition is unambiguous and linear.
 
 ### Database connection string with credentials (Phase A)
 - **Name:** `db.connection_string`

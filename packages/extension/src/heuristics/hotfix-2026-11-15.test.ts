@@ -95,3 +95,28 @@ describe('hotfix 3: AWS_SECRET_ACCESS_KEY assignment', () => {
     expect(sanitize(once)).toBe(once)
   })
 })
+
+describe('hotfix 4: plain PKCS#8 private keys', () => {
+  const block = (type: string) =>
+    `-----BEGIN ${type}-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\n-----END ${type}-----`
+
+  for (const type of ['PRIVATE KEY', 'ENCRYPTED PRIVATE KEY', 'RSA PRIVATE KEY', 'OPENSSH PRIVATE KEY']) {
+    it(`detects, previews and redacts "${type}"`, () => {
+      const input = `here:\n${block(type)}\ndone`
+      expect(score(input)).toBeGreaterThanOrEqual(5)
+      expect(buildPreview(input)?.kind).toBe('Private key (PEM)')
+      expect(sanitize(input)).toBe('here:\n[REDACTED_API_KEY]\ndone')
+    })
+  }
+
+  it('still ignores certificates', () => {
+    const cert = block('CERTIFICATE')
+    expect(sanitize(cert)).toBe(cert)
+    expect(score(cert)).toBe(0)
+  })
+
+  it('stays linear on a long label', () => {
+    const input = '-----BEGIN ' + 'A '.repeat(20_000) + 'X'
+    expect(timed(() => sanitize(input))).toBeLessThan(BUDGET_MS)
+  })
+})

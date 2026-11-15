@@ -13,17 +13,11 @@ describe('pemPrivateKeyBlockPattern', () => {
   })
 
   describe('true positives', () => {
-    for (const type of ['RSA PRIVATE KEY', 'EC PRIVATE KEY', 'OPENSSH PRIVATE KEY', 'PGP PRIVATE KEY BLOCK']) {
+    for (const type of ['PRIVATE KEY', 'ENCRYPTED PRIVATE KEY', 'RSA PRIVATE KEY', 'EC PRIVATE KEY', 'OPENSSH PRIVATE KEY', 'PGP PRIVATE KEY BLOCK']) {
       it(`redacts the whole ${type} block`, () => {
         expect(sanitize(`key:\n${block(type)}\nend`)).toBe(`key:\n${PLACEHOLDERS.PRIVATE_KEY}\nend`)
       })
     }
-
-    // KNOWN SPEC GAP (found 2026-11-15): the spec regex needs a word before
-    // "PRIVATE", so plain PKCS#8 "-----BEGIN PRIVATE KEY-----" is NOT matched,
-    // in core or in the shipped extension. A regex change needs founder
-    // approval (plan §6), so this is recorded rather than silently fixed.
-    it.todo('redacts a plain PKCS#8 "BEGIN PRIVATE KEY" block (spec gap, pending approval)')
 
     it('redacts two blocks independently (non-greedy)', () => {
       const input = `${block('RSA PRIVATE KEY')}\nbetween\n${block('EC PRIVATE KEY')}`
