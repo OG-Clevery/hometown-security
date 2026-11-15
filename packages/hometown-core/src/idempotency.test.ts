@@ -12,6 +12,7 @@ import { PATTERNS } from './patterns/index.js'
 
 /** One positive sample per registered pattern, keyed by pattern name. */
 const SAMPLES: Readonly<Record<string, string>> = Object.freeze({
+  'google.api_key': 'AIza' + 'a'.repeat(35),
   'jwt.generic': 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U',
   'github.token': 'ghp_' + 'a'.repeat(36),
   'aws.access_key_id': 'AKIAIOSFODNN7EXAMPLE',

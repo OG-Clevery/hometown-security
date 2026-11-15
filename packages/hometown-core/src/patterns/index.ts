@@ -14,6 +14,7 @@ import { anthropicApiKeyPattern } from './anthropic.js'
 import { awsAccessKeyIdPattern } from './aws-access-key.js'
 import { dbConnectionStringPattern } from './db.js'
 import { githubTokenPattern } from './github.js'
+import { googleApiKeyPattern } from './google.js'
 import { jwtPattern } from './jwt.js'
 import { openaiLegacyKeyPattern } from './openai-legacy.js'
 import { openaiProjectKeyPattern } from './openai-project.js'
@@ -66,5 +67,6 @@ export const PATTERNS: readonly Pattern[] = Object.freeze([
   openaiLegacyKeyPattern,
   awsAccessKeyIdPattern,
   githubTokenPattern,
-  jwtPattern
+  jwtPattern,
+  googleApiKeyPattern
 ])
