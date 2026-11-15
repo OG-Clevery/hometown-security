@@ -120,3 +120,38 @@ describe('Hard Rule 3: runtime source files use no Node-only or browser-only API
     }
   }
 })
+
+describe('Regex-state rule: no stateful use of global/sticky regexes in runtime source', () => {
+  // A /g or /y regex keeps lastIndex between calls, so .test() and .exec()
+  // on a shared (module-level) one give input-dependent results across calls.
+  // String.prototype.replace / match / matchAll reset lastIndex and are safe.
+  const NAMED_STATEFUL_REGEX = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*\/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n])+\/[dgimsuvy]*[gy][dgimsuvy]*/g
+  const INLINE_STATEFUL_CALL = /\/[dgimsuvy]*[gy][dgimsuvy]*\.(?:test|exec)\(/
+
+  function violations(content: string): string[] {
+    const found: string[] = []
+    if (INLINE_STATEFUL_CALL.test(content)) found.push('<inline>')
+    for (const m of content.matchAll(NAMED_STATEFUL_REGEX)) {
+      const name = m[1] ?? ''
+      if (new RegExp(`\\b${name}\\.(?:test|exec)\\(`).test(content)) found.push(name)
+    }
+    return found
+  }
+
+  it('scanner self-test: flags known violations and allows safe uses', () => {
+    expect(violations("const RE = /a[/]b/gi\nif (RE.test(x)) {}")).toEqual(['RE'])
+    expect(violations('const RE = /ab/y\nRE.exec(x)')).toEqual(['RE'])
+    expect(violations('if (/ab/g.test(x)) {}')).toEqual(['<inline>'])
+    expect(violations('const RE = /ab/g\nx.replace(RE, y); x.match(RE)')).toEqual([])
+    expect(violations('const RE = /ab/i\nRE.test(x)')).toEqual([])
+  })
+
+  for (const filePath of runtimeSourceFiles) {
+    const relativePath = relative(srcDir, filePath).split(sep).join('/')
+    const content = readFileSync(filePath, 'utf8')
+
+    it(`${relativePath}: no .test()/.exec() on a /g or /y regex`, () => {
+      expect(violations(content)).toEqual([])
+    })
+  }
+})

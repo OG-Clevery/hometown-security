@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { sanitize } from './sanitize.js'
+import { sanitize, applyPatterns } from './sanitize.js'
+import type { RegexPattern, ThresholdPattern } from './patterns/index.js'
 import { PLACEHOLDERS } from './placeholders.js'
 
 const LIVE_KEY_A = 'sk_live_51AbCdEfGhIjKlMnOpQrStUvWxYz'
@@ -109,6 +110,76 @@ describe('sanitize()', () => {
 
     it('handles a key at the very end of the input', () => {
       expect(sanitize(`leads ${LIVE_KEY_A}`)).toBe(`leads ${PLACEHOLDERS.STRIPE_KEY}`)
+    })
+  })
+
+  describe('pattern kinds and strict mode (applyPatterns)', () => {
+    const regexPlain: RegexPattern = Object.freeze({
+      kind: 'regex',
+      name: 'test.plain',
+      matcher: /AAA\d{3}/g,
+      placeholder: '[REDACTED_PLAIN]'
+    })
+    const regexReplacer: RegexPattern = Object.freeze({
+      kind: 'regex',
+      name: 'test.replacer',
+      matcher: /(key=)(\w{6,})/g,
+      placeholder: '[REDACTED_VALUE]',
+      replace(_match: string, prefix: string, value: string) {
+        return value === 'public' ? _match : `${prefix}[REDACTED_VALUE]`
+      }
+    })
+    const strictOnly: RegexPattern = Object.freeze({
+      kind: 'regex',
+      name: 'test.strict',
+      matcher: /BBB\d{3}/g,
+      placeholder: '[REDACTED_STRICT]',
+      strictOnly: true
+    })
+    const threshold: ThresholdPattern = Object.freeze({
+      kind: 'threshold',
+      name: 'test.threshold',
+      placeholder: '[REDACTED_MANY]',
+      apply: (text: string) => ((text.match(/\bx\b/g) ?? []).length >= 3 ? text.replace(/\bx\b/g, '[REDACTED_MANY]') : text)
+    })
+
+    it('applies a plain regex pattern', () => {
+      expect(applyPatterns('a AAA123 b', [regexPlain])).toBe('a [REDACTED_PLAIN] b')
+    })
+
+    it('passes capture groups to a replacer, and a replacer can decline', () => {
+      expect(applyPatterns('key=secret1 key=public', [regexReplacer])).toBe(
+        'key=[REDACTED_VALUE] key=public'
+      )
+    })
+
+    it('skips strictOnly patterns by default and applies them with { strict: true }', () => {
+      expect(applyPatterns('BBB123', [strictOnly])).toBe('BBB123')
+      expect(applyPatterns('BBB123', [strictOnly], { strict: false })).toBe('BBB123')
+      expect(applyPatterns('BBB123', [strictOnly], { strict: true })).toBe('[REDACTED_STRICT]')
+    })
+
+    it('runs threshold patterns over the whole text', () => {
+      expect(applyPatterns('x y x', [threshold])).toBe('x y x')
+      expect(applyPatterns('x y x z x', [threshold])).toBe(
+        '[REDACTED_MANY] y [REDACTED_MANY] z [REDACTED_MANY]'
+      )
+    })
+
+    it('honors registry order across kinds (earlier pattern wins)', () => {
+      const greedy: RegexPattern = Object.freeze({
+        kind: 'regex',
+        name: 'test.greedy',
+        matcher: /AAA\d+/g,
+        placeholder: '[REDACTED_GREEDY]'
+      })
+      expect(applyPatterns('AAA123', [regexPlain, greedy])).toBe('[REDACTED_PLAIN]')
+      expect(applyPatterns('AAA123', [greedy, regexPlain])).toBe('[REDACTED_GREEDY]')
+    })
+
+    it('sanitize() with { strict: true } is identical to default while no strict-only patterns match', () => {
+      const input = 'Use sk_live_51AbCdEfGhIjKlMnOpQrStUvWxYz now'
+      expect(sanitize(input, { strict: true })).toBe(sanitize(input))
     })
   })
 })

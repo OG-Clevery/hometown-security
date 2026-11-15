@@ -5,13 +5,47 @@
 // header (see ./stripe.ts), then add it to PATTERNS below. Place
 // more-specific patterns before more-general ones — order determines who
 // wins on overlapping matches.
+//
+// REGEX-STATE RULE (enforced by package-invariants.test.ts): a module-level
+// regex carrying the /g or /y flag must never be used with .test() or
+// .exec(), whose results depend on the regex's mutable lastIndex.
+// String.prototype.replace / match / matchAll reset lastIndex and are safe.
 import { stripeLiveKeyPattern } from './stripe.js'
 
-export interface Pattern {
+/** A regex pattern, applied with String.prototype.replace. */
+export interface RegexPattern {
+  readonly kind: 'regex'
   readonly name: string
+  /** Must carry the /g flag. */
   readonly matcher: RegExp
   readonly placeholder: string
+  /** Only applied when sanitize() is called with { strict: true }. */
+  readonly strictOnly?: boolean
+  /**
+   * Optional replacer passed to String.prototype.replace in place of the
+   * placeholder. Return the match unchanged to decline a candidate. Must be
+   * pure.
+   */
+  // Method syntax on purpose: implementations declare only the capture
+  // groups they use, e.g. replace(match, password) { ... }.
+  replace?(match: string, ...groups: string[]): string
 }
+
+/**
+ * A whole-input pattern, for rules that depend on the input as a whole
+ * (e.g. "5+ emails"). Use only when a RegexPattern with a replacer cannot
+ * express the rule.
+ */
+export interface ThresholdPattern {
+  readonly kind: 'threshold'
+  readonly name: string
+  readonly placeholder: string
+  readonly strictOnly?: boolean
+  /** Pure and total: (input) => output. */
+  readonly apply: (text: string) => string
+}
+
+export type Pattern = RegexPattern | ThresholdPattern
 
 export const PATTERNS: readonly Pattern[] = Object.freeze([
   stripeLiveKeyPattern

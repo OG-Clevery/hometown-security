@@ -76,7 +76,11 @@ describe('Hard Rule 4 — determinism (Rule 4 made executable)', () => {
     for (const { input } of cases) {
       sanitize(input)
       for (const pattern of PATTERNS) {
+        // Threshold patterns have no shared matcher; their internal regexes
+        // are covered by the regex-state rule in package-invariants.test.ts.
+        if (pattern.kind !== 'regex') continue
         expect(pattern.matcher.lastIndex).toBe(0)
+        expect(pattern.matcher.flags).toContain('g')
       }
     }
   })
