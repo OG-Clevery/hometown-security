@@ -13,6 +13,7 @@
 import { anthropicApiKeyPattern } from './anthropic.js'
 import { awsAccessKeyIdPattern } from './aws-access-key.js'
 import { awsSecretAssignmentPattern } from './aws-secret-assignment.js'
+import { awsSecretProximityPattern } from './aws-secret-proximity.js'
 import { dbConnectionStringPattern } from './db.js'
 import { genericSecretAssignmentPattern } from './generic-secret.js'
 import { githubTokenPattern } from './github.js'
@@ -91,5 +92,6 @@ export const PATTERNS: readonly Pattern[] = Object.freeze([
   squareOauthPattern,
   newRelicApiKeyPattern,
   awsSecretAssignmentPattern,
-  genericSecretAssignmentPattern
+  genericSecretAssignmentPattern,
+  awsSecretProximityPattern
 ])

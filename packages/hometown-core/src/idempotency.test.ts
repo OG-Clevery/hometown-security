@@ -12,6 +12,7 @@ import { PATTERNS } from './patterns/index.js'
 
 /** One positive sample per registered pattern, keyed by pattern name. */
 const SAMPLES: Readonly<Record<string, string>> = Object.freeze({
+  'aws.secret_proximity': 'aws creds: Zq8+Lm3/Np7Rt2Vx6Bc9Hd4Kf1Gs5Jw0Ty8Ue3Ia',
   'generic.secret_assignment': 'api_key=a1B2c3D4e5F6g7H8i9J0k',
   'aws.secret_assignment': 'AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
   'newrelic.api_key': 'NRAK-' + 'A1'.repeat(13) + 'B',
