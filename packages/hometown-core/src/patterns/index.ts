@@ -10,6 +10,7 @@
 // regex carrying the /g or /y flag must never be used with .test() or
 // .exec(), whose results depend on the regex's mutable lastIndex.
 // String.prototype.replace / match / matchAll reset lastIndex and are safe.
+import { dbConnectionStringPattern } from './db.js'
 import { pemPrivateKeyBlockPattern } from './pem.js'
 import { stripeLiveKeyPattern } from './stripe.js'
 
@@ -50,5 +51,6 @@ export type Pattern = RegexPattern | ThresholdPattern
 
 export const PATTERNS: readonly Pattern[] = Object.freeze([
   pemPrivateKeyBlockPattern,
+  dbConnectionStringPattern,
   stripeLiveKeyPattern
 ])
