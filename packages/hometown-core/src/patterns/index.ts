@@ -24,6 +24,7 @@ import { pemPrivateKeyBlockPattern } from './pem.js'
 import { pypiTokenPattern } from './pypi.js'
 import { sendgridApiKeyPattern } from './sendgrid.js'
 import { slackTokenPattern } from './slack.js'
+import { squareOauthPattern } from './square.js'
 import { stripeLiveKeyPattern } from './stripe.js'
 import { twilioApiKeySidPattern } from './twilio.js'
 
@@ -78,5 +79,6 @@ export const PATTERNS: readonly Pattern[] = Object.freeze([
   npmTokenPattern,
   pypiTokenPattern,
   sendgridApiKeyPattern,
-  twilioApiKeySidPattern
+  twilioApiKeySidPattern,
+  squareOauthPattern
 ])
