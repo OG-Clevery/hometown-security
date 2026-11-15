@@ -12,6 +12,7 @@ import { PATTERNS } from './patterns/index.js'
 
 /** One positive sample per registered pattern, keyed by pattern name. */
 const SAMPLES: Readonly<Record<string, string>> = Object.freeze({
+  'pii.credit_card': '4111111111111111',
   'pii.us_ssn': '123-45-6789',
   'aws.secret_proximity': 'aws creds: Zq8+Lm3/Np7Rt2Vx6Bc9Hd4Kf1Gs5Jw0Ty8Ue3Ia',
   'generic.secret_assignment': 'api_key=a1B2c3D4e5F6g7H8i9J0k',
