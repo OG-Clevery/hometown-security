@@ -3,7 +3,7 @@
 // updating the spec first, and do not add patterns that are not in the spec.
 //
 // Category: Generic JWT
-// Pattern:  (?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+
+// Pattern:  (?<![A-Za-z0-9_\-\]])eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+
 // Provenance: JOSE compact serialization (base64url header.payload.signature)
 // FP risk:  medium (JWTs are shared in dev contexts)
 //
@@ -15,6 +15,6 @@ import type { RegexPattern } from './index.js'
 export const jwtPattern: RegexPattern = Object.freeze({
   kind: 'regex',
   name: 'jwt.generic',
-  matcher: /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,
+  matcher: /(?<![A-Za-z0-9_\-\]])eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,
   placeholder: PLACEHOLDERS.JWT
 } as const)

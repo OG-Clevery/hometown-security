@@ -43,6 +43,11 @@ describe('jwtPattern', () => {
     expect(performance.now() - start).toBeLessThan(50)
   })
 
+  it('does not match right after a placeholder (idempotency guard)', () => {
+    const afterPlaceholder = '[REDACTED_GOOGLE_API_KEY]eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc'
+    expect(sanitize(afterPlaceholder)).toBe(afterPlaceholder)
+  })
+
   it('does not start a match mid-token', () => {
     const glued = 'xeyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc'
     expect(sanitize(glued)).toBe(glued)

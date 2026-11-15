@@ -204,6 +204,8 @@ Optional fields:
 - **FP risk:** medium — JWTs are commonly shared in dev contexts; weight kept lower to avoid friction
 - **Performance (2026-11-15 hotfix):** the leading lookbehind is required. Without it, a run like `eyJeyJeyJ…` restarts the match at every `eyJ` and backtracks across the whole run each time: quadratic, ~1,170 ms on 50 KB. With it, a match can only start at a token boundary, so the same input takes under 1 ms.
 - **Negative:** 50 KB of repeated `eyJ` with no dots (must not match and must finish fast)
+- **Core:** placeholder-safe lookbehind `(?<![A-Za-z0-9_\-\]])`, which also rejects `]`. Found by core's idempotency harness: in `AIza…<35>eyJ…` (a Google key glued to a JWT), the JWT is skipped on pass 1, the Google key is redacted, and the placeholder's `]` would then let the JWT match on pass 2.
+- **Known limitation:** a JWT glued directly to a preceding token (no separator) is not matched. This is the cost of the linear-time fix, and it's consistent with the under-detection bias.
 - **Open item:** core design doc §6.6 lists "JWT-shaped payloads with public claims" as a benign false-positive guard. That can't be decided deterministically without decoding the payload, so every JWT is redacted (parity with the extension) until a decision is recorded here.
 
 ### Generic high-entropy secret (low-confidence catch-all)
