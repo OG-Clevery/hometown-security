@@ -25,6 +25,7 @@ import { pypiTokenPattern } from './pypi.js'
 import { sendgridApiKeyPattern } from './sendgrid.js'
 import { slackTokenPattern } from './slack.js'
 import { stripeLiveKeyPattern } from './stripe.js'
+import { twilioApiKeySidPattern } from './twilio.js'
 
 /** A regex pattern, applied with String.prototype.replace. */
 export interface RegexPattern {
@@ -76,5 +77,6 @@ export const PATTERNS: readonly Pattern[] = Object.freeze([
   slackTokenPattern,
   npmTokenPattern,
   pypiTokenPattern,
-  sendgridApiKeyPattern
+  sendgridApiKeyPattern,
+  twilioApiKeySidPattern
 ])

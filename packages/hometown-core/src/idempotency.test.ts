@@ -12,6 +12,7 @@ import { PATTERNS } from './patterns/index.js'
 
 /** One positive sample per registered pattern, keyed by pattern name. */
 const SAMPLES: Readonly<Record<string, string>> = Object.freeze({
+  'twilio.api_key_sid': 'SK' + '0123456789abcdef'.repeat(2),
   'sendgrid.api_key': 'SG.' + 'a'.repeat(22) + '.' + 'b'.repeat(43),
   'pypi.token': 'pypi-AgEIcHlwaS5vcmc' + 'a'.repeat(50),
   'npm.token': 'npm_' + 'a'.repeat(36),
