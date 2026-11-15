@@ -29,6 +29,7 @@ import { pypiTokenPattern } from './pypi.js'
 import { sendgridApiKeyPattern } from './sendgrid.js'
 import { slackTokenPattern } from './slack.js'
 import { squareOauthPattern } from './square.js'
+import { usSsnPattern } from './ssn.js'
 import { stripeLiveKeyPattern } from './stripe.js'
 import { twilioApiKeySidPattern } from './twilio.js'
 
@@ -93,5 +94,6 @@ export const PATTERNS: readonly Pattern[] = Object.freeze([
   newRelicApiKeyPattern,
   awsSecretAssignmentPattern,
   genericSecretAssignmentPattern,
-  awsSecretProximityPattern
+  awsSecretProximityPattern,
+  usSsnPattern
 ])
