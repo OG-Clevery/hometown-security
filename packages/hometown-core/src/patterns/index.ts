@@ -16,6 +16,7 @@ import { dbConnectionStringPattern } from './db.js'
 import { githubTokenPattern } from './github.js'
 import { googleApiKeyPattern } from './google.js'
 import { jwtPattern } from './jwt.js'
+import { npmTokenPattern } from './npm.js'
 import { openaiLegacyKeyPattern } from './openai-legacy.js'
 import { openaiProjectKeyPattern } from './openai-project.js'
 import { openrouterApiKeyPattern } from './openrouter.js'
@@ -70,5 +71,6 @@ export const PATTERNS: readonly Pattern[] = Object.freeze([
   githubTokenPattern,
   jwtPattern,
   googleApiKeyPattern,
-  slackTokenPattern
+  slackTokenPattern,
+  npmTokenPattern
 ])
