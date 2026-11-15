@@ -12,6 +12,7 @@ import { PATTERNS } from './patterns/index.js'
 
 /** One positive sample per registered pattern, keyed by pattern name. */
 const SAMPLES: Readonly<Record<string, string>> = Object.freeze({
+  'github.token': 'ghp_' + 'a'.repeat(36),
   'aws.access_key_id': 'AKIAIOSFODNN7EXAMPLE',
   'openai.legacy_key': 'sk-' + 'A1b2'.repeat(12),
   'openrouter.api_key': 'sk-or-v1-' + 'b'.repeat(40),
