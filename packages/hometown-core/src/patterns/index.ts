@@ -16,6 +16,7 @@ import { dbConnectionStringPattern } from './db.js'
 import { githubTokenPattern } from './github.js'
 import { googleApiKeyPattern } from './google.js'
 import { jwtPattern } from './jwt.js'
+import { newRelicApiKeyPattern } from './newrelic.js'
 import { npmTokenPattern } from './npm.js'
 import { openaiLegacyKeyPattern } from './openai-legacy.js'
 import { openaiProjectKeyPattern } from './openai-project.js'
@@ -80,5 +81,6 @@ export const PATTERNS: readonly Pattern[] = Object.freeze([
   pypiTokenPattern,
   sendgridApiKeyPattern,
   twilioApiKeySidPattern,
-  squareOauthPattern
+  squareOauthPattern,
+  newRelicApiKeyPattern
 ])
