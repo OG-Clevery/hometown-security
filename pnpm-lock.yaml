@@ -9,6 +9,10 @@ importers:
   .: {}
 
   packages/extension:
+    dependencies:
+      '@hometown-security/hometown-core':
+        specifier: workspace:*
+        version: link:../hometown-core
     devDependencies:
       '@crxjs/vite-plugin':
         specifier: ^2.0.0-beta.30
