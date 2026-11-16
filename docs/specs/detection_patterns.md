@@ -16,9 +16,9 @@ Every entry MUST include:
 
 Optional fields:
 - **Redaction** — how the match is replaced when that differs from "replace the whole match with the placeholder"
-- **Core:** — behavior that `hometown-core` implements and the extension does not yet. The extension adopts it when it switches to core (step 2 of `docs/superpowers/plans/2026-11-15-hometown-core-pattern-port.md`).
+- **Core:** — behavior that `hometown-core` implements and the extension does not yet. Used only while core is ahead of the extension; none remain as of 2026-11-15 (step 2, `docs/superpowers/plans/2026-11-15-extension-on-hometown-core.md`).
 
-**Placeholder-safe boundaries (Core):** a placeholder inserted by one pattern must never create a new match for another on a second pass. Patterns that rely on a word boundary therefore use `(?<![\w\]])` … `(?![\w\[])` in core instead of bare `\b`, so a `[REDACTED_*]` placeholder next to a candidate doesn't count as a boundary. `sanitize(sanitize(x)) === sanitize(x)` is a tested property in core.
+**Placeholder-safe boundaries:** a placeholder inserted by one pattern must never create a new match for another on a second pass. Patterns that rely on a word boundary therefore use `(?<![\w\]])` … `(?![\w\[])` instead of bare `\b`, in both core redaction and extension detection,, so a `[REDACTED_*]` placeholder next to a candidate doesn't count as a boundary. `sanitize(sanitize(x)) === sanitize(x)` is a tested property in core.
 
 ---
 
@@ -73,7 +73,7 @@ Optional fields:
 - **FP risk:** high in isolation — only score when the proximity rule is satisfied
 - **Negative:** base64 image data, JWT body segments, arbitrary 40-char hashes
 - **Redaction:** strict mode only (`sanitize(text, { strict: true })`). Default redaction would be too noisy for a low-confidence heuristic.
-- **Core:** the anchor is `(?<!\[REDACTED_)\b(?:AKIA|aws)` (case-insensitive), so it never matches the `[REDACTED_AWS_KEY]` / `[REDACTED_AWS_SECRET]` placeholders. The candidate is `(?<![A-Za-z0-9/+=])[A-Za-z0-9/+=]{40}(?![A-Za-z0-9/+=])`, so it never cuts the head off a longer run such as a sha256 or a file path. Candidates must also pass the strict-mode gate in the core design doc §6.3: not pure hex, not a UUID, ≥ 2 character classes, Shannon entropy ≥ 4.0 bits/char.
+- **Redaction (core, strict mode only):** the anchor is `(?<!\[REDACTED_)\b(?:AKIA|aws)` (case-insensitive), so it never matches the `[REDACTED_AWS_KEY]` / `[REDACTED_AWS_SECRET]` placeholders. The candidate is `(?<![A-Za-z0-9/+=])[A-Za-z0-9/+=]{40}(?![A-Za-z0-9/+=])`, so it never cuts the head off a longer run such as a sha256 or a file path. Candidates must also pass the strict-mode gate in the core design doc §6.3: not pure hex, not a UUID, ≥ 2 character classes, Shannon entropy ≥ 4.0 bits/char.
 
 ### AWS Secret Access Key (assignment form)
 - **Name:** `aws.secret_assignment`
@@ -158,7 +158,7 @@ Optional fields:
 - **Provenance:** Twilio API Key SID format (uppercase `SK` + 32 hex chars)
 - **FP risk:** low — uppercase `SK` distinguishes from the lowercase `sk-` Anthropic/OpenAI prefixes
 - **Negative:** lowercase `sk` + 32 hex chars (not a Twilio key)
-- **Core:** placeholder-safe boundaries, `(?<![\w\]])SK[a-f0-9]{32}(?![\w\[])`
+- **Implemented as:** placeholder-safe boundaries, `(?<![\w\]])SK[a-f0-9]{32}(?![\w\[])`
 
 ### Square OAuth credential (Phase A)
 - **Name:** `square.oauth`
@@ -204,7 +204,7 @@ Optional fields:
 - **FP risk:** medium — JWTs are commonly shared in dev contexts; weight kept lower to avoid friction
 - **Performance (2026-11-15 hotfix):** the leading lookbehind is required. Without it, a run like `eyJeyJeyJ…` restarts the match at every `eyJ` and backtracks across the whole run each time: quadratic, ~1,170 ms on 50 KB. With it, a match can only start at a token boundary, so the same input takes under 1 ms.
 - **Negative:** 50 KB of repeated `eyJ` with no dots (must not match and must finish fast)
-- **Core:** placeholder-safe lookbehind `(?<![A-Za-z0-9_\-\]])`, which also rejects `]`. Found by core's idempotency harness: in `AIza…<35>eyJ…` (a Google key glued to a JWT), the JWT is skipped on pass 1, the Google key is redacted, and the placeholder's `]` would then let the JWT match on pass 2.
+- **Implemented as:** placeholder-safe lookbehind `(?<![A-Za-z0-9_\-\]])`, which also rejects `]`. Found by core's idempotency harness: in `AIza…<35>eyJ…` (a Google key glued to a JWT), the JWT is skipped on pass 1, the Google key is redacted, and the placeholder's `]` would then let the JWT match on pass 2.
 - **Known limitation:** a JWT glued directly to a preceding token (no separator) is not matched. This is the cost of the linear-time fix, and it's consistent with the under-detection bias.
 - **Open item:** core design doc §6.6 lists "JWT-shaped payloads with public claims" as a benign false-positive guard. That can't be decided deterministically without decoding the payload, so every JWT is redacted (parity with the extension) until a decision is recorded here.
 
@@ -227,7 +227,7 @@ Optional fields:
 - **Pattern:** 5+ matches of `(?<![a-zA-Z0-9._%+-])(?<!:\/\/[^\s/@]{0,64}:)[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-z]{2,63}` within a single paste. The bounded quantifiers (RFC 5321 local-part / domain / label maxima) are required: they prevent catastrophic backtracking on long runs that lack `@`.
 - **Weight:** +3 (added once if the count threshold is reached — NOT per email)
 - **Redaction:** once the threshold is met, comma- or semicolon-separated runs collapse into a single placeholder, then any remaining standalone emails are each replaced.
-- **Core:** append `(?!\w|\.[a-zA-Z0-9-]|:[\w.~-]*\/)` to the email regex. Approved 2026-11-15; narrowed the same day after review.
+- **Implemented as:** append `(?!\w|\.[a-zA-Z0-9-]|:[\w.~-]*\/)` to the email regex. Approved 2026-11-15; narrowed the same day after review.
   - `:` followed by a `/`-containing path excludes SSH remotes (`git@github.com:org/repo.git`, `git@gitlab.example.com:group/sub/repo.git`).
   - `\w` and `\.<label>` stop the domain from backtracking to a shorter match (`git@gitlab.example` inside a longer host).
   - Credential lists (`user@example.com:Hunter2pass`) and YAML (`a@b.com: admin`) still count. The first version, `(?![:\w])`, wrongly dropped them.
@@ -244,7 +244,7 @@ Optional fields:
 - **Pattern:** `\b\d{3}-\d{2}-\d{4}\b`
 - **Weight:** +5
 - **FP risk:** medium — some phone-number formats can resemble. Word boundary required.
-- **Core:** placeholder-safe boundaries, `(?<![\w\]])\d{3}-\d{2}-\d{4}(?![\w\[])`
+- **Implemented as:** placeholder-safe boundaries, `(?<![\w\]])\d{3}-\d{2}-\d{4}(?![\w\[])`
 - **Negative:** `555-1234`, `(512) 555-0100`
 
 ### Credit Card (Luhn-validated)
@@ -253,7 +253,7 @@ Optional fields:
 - **Pattern:** 13–19 digit run that passes the Luhn checksum
 - **Weight:** +5
 - **FP risk:** low — Luhn validation eliminates most accidental FPs
-- **Core:** candidate `(?<![\w\]])\d{13,19}(?![\w\[])`, then Luhn
+- **Implemented as:** candidate `(?<![\w\]])\d{13,19}(?![\w\[])`, then Luhn
 - **Negative:** a 16-digit run that fails Luhn
 
 ### US Routing Number
@@ -262,7 +262,7 @@ Optional fields:
 - **Pattern:** `\b\d{9}\b` near keywords `routing`, `ABA`, `wire`, `transit` (case-insensitive, within 50 chars)
 - **Weight:** +5
 - **FP risk:** medium without proximity rule, low with it
-- **Core:** candidate `(?<![\w\]])\d{9}(?![\w\[])`. The keyword test uses `\b(routing|ABA|wire|transit)\b` within 50 characters on either side.
+- **Implemented as:** candidate `(?<![\w\]])\d{9}(?![\w\[])`. The keyword test uses `\b(routing|ABA|wire|transit)\b` within 50 characters on either side.
 - **Negative:** a 9-digit number with no keyword within 50 characters
 
 ---

@@ -31,7 +31,7 @@ const RULES: ReadonlyArray<Rule> = [
   { kind: 'npm token', re: /npm_[A-Za-z0-9]{36}/, mask: maskMiddle },
   { kind: 'PyPI token', re: /pypi-AgE[A-Za-z0-9_-]{50,}/, mask: maskMiddle },
   { kind: 'SendGrid API key', re: /SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}/, mask: maskMiddle },
-  { kind: 'Twilio API key', re: /\bSK[a-f0-9]{32}\b/, mask: maskMiddle },
+  { kind: 'Twilio API key', re: /(?<![\w\]])SK[a-f0-9]{32}(?![\w\[])/, mask: maskMiddle },
   { kind: 'Square OAuth credential', re: /sq0(?:atp|csp)-[A-Za-z0-9_-]{22,43}/, mask: maskMiddle },
   { kind: 'New Relic API key', re: /NRAK-[A-Z0-9]{27}/, mask: maskMiddle },
   {
@@ -49,11 +49,11 @@ const RULES: ReadonlyArray<Rule> = [
       return match[1] + '•'.repeat(Math.min(8, match[2].length)) + match[3]
     }
   },
-  { kind: 'JWT', re: /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/, mask: maskMiddle },
-  { kind: 'US Social Security Number', re: /\b\d{3}-\d{2}-\d{4}\b/, mask: () => 'XXX-XX-XXXX' },
+  { kind: 'JWT', re: /(?<![A-Za-z0-9_\-\]])eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/, mask: maskMiddle },
+  { kind: 'US Social Security Number', re: /(?<![\w\]])\d{3}-\d{2}-\d{4}(?![\w\[])/, mask: () => 'XXX-XX-XXXX' },
   {
     kind: 'Credit card number',
-    re: /\b\d{13,19}\b/,
+    re: /(?<![\w\]])\d{13,19}(?![\w\[])/,
     validate: luhnValid,
     mask: (m) => `•••• •••• •••• ${m.slice(-4)}`
   }

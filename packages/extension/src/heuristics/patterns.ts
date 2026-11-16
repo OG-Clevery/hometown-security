@@ -110,7 +110,7 @@ export const PATTERNS: ReadonlyArray<Pattern> = [
     id: 'twilio-api-key',
     priority: 10,
     weight: 5,
-    scan: (t) => countMatches(t, /\bSK[a-f0-9]{32}\b/g)
+    scan: (t) => countMatches(t, /(?<![\w\]])SK[a-f0-9]{32}(?![\w\[])/g)
   },
   // Square OAuth: sq0atp- (access token, 22-char body) or sq0csp- (client
   // secret, 43-char body). Both are real production credentials.
@@ -208,7 +208,7 @@ export const PATTERNS: ReadonlyArray<Pattern> = [
     priority: 40,
     weight: 3,
     scan: (t) =>
-      countMatches(t, /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g)
+      countMatches(t, /(?<![A-Za-z0-9_\-\]])eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g)
   },
   {
     id: 'aws-secret',
@@ -247,7 +247,7 @@ export const PATTERNS: ReadonlyArray<Pattern> = [
     id: 'us-ssn',
     priority: 50,
     weight: 5,
-    scan: (t) => countMatches(t, /\b\d{3}-\d{2}-\d{4}\b/g)
+    scan: (t) => countMatches(t, /(?<![\w\]])\d{3}-\d{2}-\d{4}(?![\w\[])/g)
   },
   {
     id: 'us-routing',
@@ -256,7 +256,7 @@ export const PATTERNS: ReadonlyArray<Pattern> = [
     scan: (t) => {
       if (!/\b(routing|ABA|wire|transit)\b/i.test(t)) return 0
       let count = 0
-      for (const m of t.matchAll(/\b\d{9}\b/g)) {
+      for (const m of t.matchAll(/(?<![\w\]])\d{9}(?![\w\[])/g)) {
         if (m.index === undefined) continue
         const start = Math.max(0, m.index - 50)
         const end = m.index + m[0].length + 50
@@ -271,7 +271,7 @@ export const PATTERNS: ReadonlyArray<Pattern> = [
     weight: 5,
     scan: (t) => {
       let count = 0
-      for (const m of t.matchAll(/\b\d{13,19}\b/g)) {
+      for (const m of t.matchAll(/(?<![\w\]])\d{13,19}(?![\w\[])/g)) {
         if (luhnValid(m[0])) count++
       }
       return count
@@ -289,7 +289,7 @@ export const PATTERNS: ReadonlyArray<Pattern> = [
       // backtracking on long alphanum runs that lack '@'.
       if (!t.includes('@')) return 0
       const matches = t.match(
-        /(?<![a-zA-Z0-9._%+-])(?<!:\/\/[^\s/@]{0,64}:)[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-z]{2,63}/g
+        /(?<![a-zA-Z0-9._%+-])(?<!:\/\/[^\s/@]{0,64}:)[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-z]{2,63}(?!\w|\.[a-zA-Z0-9-]|:[\w.~-]*\/)/g
       )
       return matches && matches.length >= 5 ? 1 : 0
     }
