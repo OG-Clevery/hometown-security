@@ -227,7 +227,11 @@ Optional fields:
 - **Pattern:** 5+ matches of `(?<![a-zA-Z0-9._%+-])(?<!:\/\/[^\s/@]{0,64}:)[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-z]{2,63}` within a single paste. The bounded quantifiers (RFC 5321 local-part / domain / label maxima) are required: they prevent catastrophic backtracking on long runs that lack `@`.
 - **Weight:** +3 (added once if the count threshold is reached — NOT per email)
 - **Redaction:** once the threshold is met, comma- or semicolon-separated runs collapse into a single placeholder, then any remaining standalone emails are each replaced.
-- **Core:** append `(?![:\w])` to the email regex, so SSH remotes like `git@github.com:org/repo.git` aren't counted as emails. Approved 2026-11-15.
+- **Core:** append `(?!\w|\.[a-zA-Z0-9-]|:[\w.~-]*\/)` to the email regex. Approved 2026-11-15; narrowed the same day after review.
+  - `:` followed by a `/`-containing path excludes SSH remotes (`git@github.com:org/repo.git`, `git@gitlab.example.com:group/sub/repo.git`).
+  - `\w` and `\.<label>` stop the domain from backtracking to a shorter match (`git@gitlab.example` inside a longer host).
+  - Credential lists (`user@example.com:Hunter2pass`) and YAML (`a@b.com: admin`) still count. The first version, `(?![:\w])`, wrongly dropped them.
+  - Known limit: a password containing `/` right after `email:` is treated like a path and the email is not counted.
 - **Start boundary (2026-11-15 hotfix):** the two leading lookbehinds are required.
   - `(?<![a-zA-Z0-9._%+-])` makes a match start only where a local part can begin. Without it, every position in a long run of local-part characters restarts a 64-char scan: ~20-40 ms on 50 KB of `a@a.a.a…`, which breaks the extension's one-animation-frame budget. With it, the same input takes ~0.2 ms.
   - `(?<!:\/\/[^\s/@]{0,64}:)` rejects the password position of URL credentials, so `postgres://user:pass@db.example.com/prod` is not counted as an email.

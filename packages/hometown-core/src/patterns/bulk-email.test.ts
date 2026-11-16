@@ -32,6 +32,25 @@ describe('bulkEmailPattern', () => {
     expect(sanitize(remotes)).toBe(remotes)
   })
 
+  it('does not count multi-level-host SSH remotes', () => {
+    const remotes = Array.from({ length: 5 }, (_, i) => `git@gitlab.example.com:group/sub/repo${i}.git`).join('\n')
+    expect(sanitize(remotes)).toBe(remotes)
+  })
+
+  it('counts and redacts email:password credential lists (review finding 3)', () => {
+    const combos = emails(6).map((e, i) => `${e}:Hunter${i}pass`).join('\n')
+    expect(sanitize(combos)).toBe(Array.from({ length: 6 }, (_, i) => `${PH}:Hunter${i}pass`).join('\n'))
+  })
+
+  it('counts YAML "email: value" lines', () => {
+    const yaml = emails(5).map((e) => `${e}: admin`).join('\n')
+    expect(sanitize(yaml)).toBe(Array(5).fill(`${PH}: admin`).join('\n'))
+  })
+
+  it('matches multi-level domains whole', () => {
+    expect(sanitize(['a@mail.co.uk', 'b@x.com.au', 'c@y.org', 'd@z.net', 'e@w.io'].join(', '))).toBe(PH)
+  })
+
   it('a lone contact in prose is untouched', () => {
     const input = 'Questions? Write to help@example.com.'
     expect(sanitize(input)).toBe(input)
