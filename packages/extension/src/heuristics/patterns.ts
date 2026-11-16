@@ -217,14 +217,18 @@ export const PATTERNS: ReadonlyArray<Pattern> = [
     scan: (t) => {
       // Fast bail-out: no AKIA/aws context anywhere ⇒ no proximity hit possible.
       if (!/AKIA|aws/i.test(t)) return 0
-      let count = 0
+      // Counts ONCE per paste (2026-11-15 hotfix). Scoring multiplies count
+      // by weight, so two benign 40-char runs near "aws" (base64, sha256
+      // digests, long paths) used to score 3+3 = 6 and open the modal with
+      // no secret present. Real AWS creds still score via aws-access-key
+      // and aws-secret-assignment (weight 5 each).
       for (const m of t.matchAll(/[a-zA-Z0-9/+=]{40}/g)) {
         if (m.index === undefined) continue
         const start = Math.max(0, m.index - 200)
         const end = m.index + m[0].length + 200
-        if (/AKIA|aws/i.test(t.slice(start, end))) count++
+        if (/AKIA|aws/i.test(t.slice(start, end))) return 1
       }
-      return count
+      return 0
     }
   },
 

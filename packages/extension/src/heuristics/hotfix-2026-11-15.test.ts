@@ -147,3 +147,23 @@ describe('hotfix 5: email regex start boundary', () => {
     )
   })
 })
+
+describe('hotfix 6: AWS secret heuristic counts once', () => {
+  const sha256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+
+  it('two benign 40-char runs near "aws" stay under the modal threshold', () => {
+    const inputs = [
+      `aws build hashes:\n${sha256}\n${sha256.replace('e3', 'f4')}`,
+      `aws s3 cp /var/data/${'Ab1/'.repeat(10)} /var/data/${'Cd2/'.repeat(10)}`,
+      `aws blob ${'QUJD'.repeat(10)} and ${'REVG'.repeat(10)}`
+    ]
+    for (const input of inputs) {
+      expect(score(input), input).toBeLessThan(5)
+    }
+  })
+
+  it('real AWS credentials still reach the modal', () => {
+    expect(score(`AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\nAWS_SECRET_ACCESS_KEY=${AWS_SECRET}`)).toBeGreaterThanOrEqual(5)
+    expect(score(`AWS_SECRET_ACCESS_KEY=${AWS_SECRET}`)).toBeGreaterThanOrEqual(5)
+  })
+})

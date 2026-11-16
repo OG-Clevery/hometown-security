@@ -69,7 +69,7 @@ Optional fields:
 - **Name:** `aws.secret_proximity`
 - **Placeholder:** `AWS_SECRET`
 - **Pattern:** `[a-zA-Z0-9/+=]{40}` within 200 characters of `AKIA` OR the case-insensitive word `aws`
-- **Weight:** +3
+- **Weight:** +3, added **once** per paste however many candidates qualify (2026-11-15 hotfix). Per-candidate counting let two benign 40-char runs near "aws" score 6 and open the modal with nothing to remove. On its own it never reaches the threshold of 5.
 - **FP risk:** high in isolation — only score when the proximity rule is satisfied
 - **Negative:** base64 image data, JWT body segments, arbitrary 40-char hashes
 - **Redaction:** strict mode only (`sanitize(text, { strict: true })`). Default redaction would be too noisy for a low-confidence heuristic.
