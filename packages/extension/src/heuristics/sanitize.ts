@@ -118,12 +118,12 @@ function sanitizeUsRouting(text: string): string {
 
 function sanitizeBulkEmails(text: string): string {
   if (!text.includes('@')) return text
-  const EMAIL = /[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-z]{2,63}/g
+  const EMAIL = /(?<![a-zA-Z0-9._%+-])(?<!:\/\/[^\s/@]{0,64}:)[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-z]{2,63}/g
   const matches = text.match(EMAIL)
   if (!matches || matches.length < 5) return text
   // First pass: collapse comma/semicolon-separated runs into one token
   const LIST =
-    /[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-z]{2,63}(\s*[,;]\s*[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-z]{2,63})+/g
+    /(?<![a-zA-Z0-9._%+-])(?<!:\/\/[^\s/@]{0,64}:)[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-z]{2,63}(\s*[,;]\s*(?<![a-zA-Z0-9._%+-])(?<!:\/\/[^\s/@]{0,64}:)[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-z]{2,63})+/g
   let result = text.replace(LIST, TOKEN_EMAIL_LIST)
   // Second pass: any remaining standalone emails (≥5 trigger threshold met)
   result = result.replace(EMAIL, TOKEN_EMAIL_LIST)

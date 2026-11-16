@@ -45,10 +45,15 @@ describe('bulkEmailPattern', () => {
     }
   })
 
-  // OPEN (review S1): five .env.example-style URLs like
-  // postgres://user:pass@db.example.com/prod count their "pass@db.example.com"
-  // part as emails, so the URLs get mangled into [REDACTED_EMAIL_LIST].
-  // Fixing this needs a start-boundary lookbehind on the email regex, which is
-  // a pattern change awaiting founder approval.
-  it.todo('does not count credentials inside placeholder-password DB URLs as emails')
+  it('does not count credentials inside placeholder-password DB URLs as emails', () => {
+    const urls = Array.from({ length: 5 }, (_, i) => `postgres://user:pass@db${i}.example.com/prod`).join('\n')
+    expect(sanitize(urls)).toBe(urls)
+  })
+
+  it('still matches mailto:, bracketed, quoted and labeled addresses', () => {
+    const forms = ['mailto:a@x.com', '<b@x.com>', '"c@x.com"', 'email:d@x.com', '(e@x.com)']
+    expect(sanitize(forms.join(' '))).toBe(
+      ['mailto:', '<', '"', 'email:', '('].map((p, i) => p + PH + ['', '>', '"', '', ')'][i]).join(' ')
+    )
+  })
 })

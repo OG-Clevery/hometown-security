@@ -224,11 +224,15 @@ Optional fields:
 ### Bulk Email List
 - **Name:** `pii.bulk_email`
 - **Placeholder:** `EMAIL_LIST`
-- **Pattern:** 5+ matches of `[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-z]{2,63}` within a single paste. The bounded quantifiers (RFC 5321 local-part / domain / label maxima) are required: they prevent catastrophic backtracking on long runs that lack `@`.
+- **Pattern:** 5+ matches of `(?<![a-zA-Z0-9._%+-])(?<!:\/\/[^\s/@]{0,64}:)[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-z]{2,63}` within a single paste. The bounded quantifiers (RFC 5321 local-part / domain / label maxima) are required: they prevent catastrophic backtracking on long runs that lack `@`.
 - **Weight:** +3 (added once if the count threshold is reached — NOT per email)
 - **Redaction:** once the threshold is met, comma- or semicolon-separated runs collapse into a single placeholder, then any remaining standalone emails are each replaced.
 - **Core:** append `(?![:\w])` to the email regex, so SSH remotes like `git@github.com:org/repo.git` aren't counted as emails. Approved 2026-11-15.
-- **Negative:** 4 or fewer emails; 5 SSH remotes (`git@host:org/repo`); 10 KB with no `@` (must finish fast)
+- **Start boundary (2026-11-15 hotfix):** the two leading lookbehinds are required.
+  - `(?<![a-zA-Z0-9._%+-])` makes a match start only where a local part can begin. Without it, every position in a long run of local-part characters restarts a 64-char scan: ~20-40 ms on 50 KB of `a@a.a.a…`, which breaks the extension's one-animation-frame budget. With it, the same input takes ~0.2 ms.
+  - `(?<!:\/\/[^\s/@]{0,64}:)` rejects the password position of URL credentials, so `postgres://user:pass@db.example.com/prod` is not counted as an email.
+  - `mailto:`, `<…>`, quoted, `email:…` and comma/semicolon lists still match. A local part glued to more than 64 preceding characters no longer matches; that is not a valid address anyway.
+- **Negative:** 4 or fewer emails; 5 SSH remotes (`git@host:org/repo`); 5 placeholder-password DB URLs (`postgres://user:pass@db.example.com/prod`); 10 KB with no `@`, and 50 KB of `a@a.a.a…` (must finish fast)
 
 ### US SSN
 - **Name:** `pii.us_ssn`

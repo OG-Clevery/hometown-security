@@ -11,6 +11,7 @@ const REAL_JWT =
   'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U'
 const AWS_SECRET = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'
 const BUDGET_MS = 50
+const FRAME_MS = 16
 
 function timed(fn: () => void): number {
   const start = performance.now()
@@ -118,5 +119,31 @@ describe('hotfix 4: plain PKCS#8 private keys', () => {
   it('stays linear on a long label', () => {
     const input = '-----BEGIN ' + 'A '.repeat(20_000) + 'X'
     expect(timed(() => sanitize(input))).toBeLessThan(BUDGET_MS)
+  })
+})
+
+describe('hotfix 5: email regex start boundary', () => {
+  const fit = (c: string) => c.repeat(Math.ceil(50_000 / c.length)).slice(0, 50_000)
+
+  it('stays fast on long local-part runs (one-frame budget)', () => {
+    for (const input of ['a@' + fit('a.').slice(2), fit('abc.def+'), ('a@' + 'a.'.repeat(5000)).repeat(5).slice(0, 50_000)]) {
+      score(input) // warm-up
+      sanitize(input)
+      // One animation frame (CLAUDE.md §3a), not the looser 50 ms budget:
+      // the unfixed regex took ~20-40 ms here, which 50 ms would not catch.
+      expect(timed(() => score(input))).toBeLessThan(FRAME_MS)
+      expect(timed(() => sanitize(input))).toBeLessThan(FRAME_MS)
+    }
+  })
+
+  it('does not count placeholder-password DB URLs as emails', () => {
+    const urls = Array.from({ length: 5 }, (_, i) => `postgres://user:pass@db${i}.example.com/prod`).join('\n')
+    expect(sanitize(urls)).toBe(urls)
+  })
+
+  it('still collapses a normal list and matches mailto:', () => {
+    expect(sanitize('To: a@x.com, b@x.com, c@x.com, d@x.com, mailto:e@x.com')).toBe(
+      'To: [REDACTED_EMAIL_LIST], mailto:[REDACTED_EMAIL_LIST]'
+    )
   })
 })

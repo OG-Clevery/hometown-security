@@ -285,7 +285,7 @@ export const PATTERNS: ReadonlyArray<Pattern> = [
       // backtracking on long alphanum runs that lack '@'.
       if (!t.includes('@')) return 0
       const matches = t.match(
-        /[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-z]{2,63}/g
+        /(?<![a-zA-Z0-9._%+-])(?<!:\/\/[^\s/@]{0,64}:)[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-z]{2,63}/g
       )
       return matches && matches.length >= 5 ? 1 : 0
     }

@@ -3,13 +3,14 @@
 // updating the spec first, and do not add patterns that are not in the spec.
 //
 // Category: Bulk email list
-// Pattern:  5+ matches of [a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-z]{2,63}(?![:\w])
+// Pattern:  5+ matches of (?<![a-zA-Z0-9._%+-])(?<!:\/\/[^\s/@]{0,64}:)[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-z]{2,63}(?![:\w])
 //           in the whole input
 // Provenance: RFC 5321 local-part / domain / label length maxima
 // FP risk:  medium; threshold of 5 keeps single contacts in prose untouched
 //
-// Bounded quantifiers are REQUIRED (no catastrophic backtracking on long
-// runs without '@'). The (?![:\w]) lookahead (spec: Core, approved
+// Bounded quantifiers and the start-boundary lookbehind are REQUIRED: they
+// keep the scan linear on long runs (spec, 2026-11-15 hotfix). The second
+// lookbehind skips the password position of URL credentials. The (?![:\w]) lookahead (spec: Core, approved
 // 2026-11-15) keeps SSH remotes like git@github.com:org/repo out of the count.
 // Redaction: once the threshold is met, comma/semicolon-separated runs
 // collapse into ONE placeholder, then remaining standalone emails are each
@@ -17,7 +18,9 @@
 import { PLACEHOLDERS } from '../placeholders.js'
 import type { ThresholdPattern } from './index.js'
 
-const EMAIL_SOURCE = '[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\\.[a-z]{2,63}(?![:\\w])'
+const EMAIL_SOURCE =
+  '(?<![a-zA-Z0-9._%+-])(?<!:\\/\\/[^\\s/@]{0,64}:)' +
+  '[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\\.[a-z]{2,63}(?![:\\w])'
 const EMAIL = new RegExp(EMAIL_SOURCE, 'g')
 const EMAIL_LIST = new RegExp(`${EMAIL_SOURCE}(?:\\s*[,;]\\s*${EMAIL_SOURCE})+`, 'g')
 const THRESHOLD = 5
