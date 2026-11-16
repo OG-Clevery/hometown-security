@@ -73,7 +73,7 @@ test.describe('Modal UX', () => {
     await modalButton(page, 'Remove sensitive data & paste').click()
 
     const value = await page.locator('#prompt').inputValue()
-    expect(value).toContain('[REDACTED_API_KEY]')
+    expect(value).toContain('[REDACTED_ANTHROPIC_KEY]') // literal: Playwright can't resolve core's source condition
     expect(value).not.toContain('sk-ant-')
   })
 

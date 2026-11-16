@@ -1,9 +1,10 @@
-// Regression tests for the 2026-11-15 hotfix (docs/specs/detection_patterns.md):
+// Regression tests for the 2026-11-15 hotfixes (docs/specs/detection_patterns.md).
+// Redaction assertions now run against hometown-core's sanitize() (Step 2).
 //   1. JWT regex was quadratic on long `eyJ` runs (DoS in the paste handler)
 //   2. Generic secret redaction left the tail of values longer than 256 chars
 //   3. `AWS_SECRET_ACCESS_KEY=<40>` was never redacted (detected only weakly)
 import { describe, it, expect } from 'vitest'
-import { sanitize } from './sanitize'
+import { sanitize, PLACEHOLDERS as P } from '@hometown-security/hometown-core'
 import { score } from './score'
 import { buildPreview } from './preview'
 
@@ -38,7 +39,7 @@ describe('hotfix 1: JWT regex is linear on adversarial input', () => {
 
   it('still redacts a real JWT', () => {
     expect(sanitize(`Authorization: Bearer ${REAL_JWT}`)).toBe(
-      'Authorization: Bearer [REDACTED_API_KEY]'
+      `Authorization: Bearer ${P.JWT}`
     )
   })
 
@@ -51,12 +52,12 @@ describe('hotfix 1: JWT regex is linear on adversarial input', () => {
 describe('hotfix 2: generic secret redacts the whole value', () => {
   it('leaves no tail on a 300-char value', () => {
     const value = 'a'.repeat(296) + 'TAIL'
-    expect(sanitize(`password=${value} done`)).toBe('password=[REDACTED_API_KEY] done')
+    expect(sanitize(`password=${value} done`)).toBe(`password=${P.SECRET} done`)
   })
 
   it('preserves quotes and prefix', () => {
     const value = 'b'.repeat(400)
-    expect(sanitize(`api_key: "${value}"`)).toBe('api_key: "[REDACTED_API_KEY]"')
+    expect(sanitize(`api_key: "${value}"`)).toBe(`api_key: "${P.SECRET}"`)
   })
 
   it('leaves a 19-char value alone', () => {
@@ -73,10 +74,10 @@ describe('hotfix 2: generic secret redacts the whole value', () => {
 describe('hotfix 3: AWS_SECRET_ACCESS_KEY assignment', () => {
   it('redacts only the value, keeping key name and quotes', () => {
     expect(sanitize(`AWS_SECRET_ACCESS_KEY=${AWS_SECRET}`)).toBe(
-      'AWS_SECRET_ACCESS_KEY=[REDACTED_API_KEY]'
+      `AWS_SECRET_ACCESS_KEY=${P.AWS_SECRET}`
     )
     expect(sanitize(`aws_secret_access_key = "${AWS_SECRET}"`)).toBe(
-      'aws_secret_access_key = "[REDACTED_API_KEY]"'
+      `aws_secret_access_key = "${P.AWS_SECRET}"`
     )
   })
 
@@ -106,7 +107,7 @@ describe('hotfix 4: plain PKCS#8 private keys', () => {
       const input = `here:\n${block(type)}\ndone`
       expect(score(input)).toBeGreaterThanOrEqual(5)
       expect(buildPreview(input)?.kind).toBe('Private key (PEM)')
-      expect(sanitize(input)).toBe('here:\n[REDACTED_API_KEY]\ndone')
+      expect(sanitize(input)).toBe(`here:\n${P.PRIVATE_KEY}\ndone`)
     })
   }
 
@@ -143,7 +144,7 @@ describe('hotfix 5: email regex start boundary', () => {
 
   it('still collapses a normal list and matches mailto:', () => {
     expect(sanitize('To: a@x.com, b@x.com, c@x.com, d@x.com, mailto:e@x.com')).toBe(
-      'To: [REDACTED_EMAIL_LIST], mailto:[REDACTED_EMAIL_LIST]'
+      `To: ${P.EMAIL_LIST}, mailto:${P.EMAIL_LIST}`
     )
   })
 })

@@ -1,6 +1,5 @@
-// Luhn checksum used by both scoring (credit-card validation in patterns.ts)
-// and sanitization (selective redaction in sanitize.ts). Extracted to keep
-// the single algorithm in one place.
+// Luhn checksum for credit-card detection in patterns.ts and preview.ts.
+// Redaction uses hometown-core's own Luhn check (patterns/_luhn.ts).
 
 export function luhnValid(num: string): boolean {
   let sum = 0

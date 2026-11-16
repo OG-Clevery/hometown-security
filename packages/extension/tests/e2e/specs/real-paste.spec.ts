@@ -88,7 +88,7 @@ test.describe('Real paste flow (system clipboard + Ctrl+V)', () => {
       .click()
 
     const value = await page.locator('#prompt').inputValue()
-    expect(value).toContain('[REDACTED_API_KEY]')
+    expect(value).toContain('[REDACTED_ANTHROPIC_KEY]') // literal: Playwright can't resolve core's source condition
     expect(value).not.toContain('sk-ant-')
     // Surrounding prose preserved.
     expect(value).toContain('My anthropic key is')

@@ -5,7 +5,7 @@
 // trust this domain.
 
 import { score } from './heuristics/score'
-import { sanitize } from './heuristics/sanitize'
+import { sanitize } from '@hometown-security/hometown-core'
 import { buildPreview } from './heuristics/preview'
 import { riskFromScore } from './risk'
 import { storage } from './storage/storage'

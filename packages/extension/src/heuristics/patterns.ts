@@ -19,14 +19,14 @@ function countMatches(text: string, regex: RegExp): number {
 
 // Common placeholder strings used in .env.example / docs / config templates
 // where the password field exists structurally but is not a real secret.
-// Shared with sanitize.ts so detection and redaction agree on what counts
-// as a real DB connection string.
-export const DB_PASSWORD_PLACEHOLDER =
+// Same set as hometown-core's db pattern (spec: "Database connection string"),
+// so detection and redaction agree on what counts as a real DB URL.
+const DB_PASSWORD_PLACEHOLDER =
   /^(pass(?:word)?|secret|user(?:name)?|admin|your[-_]?password|<[^>]*>|\$\{[^}]*\}|\{[^}]*\}|x{3,}|\.{3,})$/i
 
-// Shared with sanitize.ts so detection and redaction agree. Group 1 is the
+// Same regex as hometown-core's aws.secret_assignment. Group 2 is the
 // 40-char value; the trailing lookahead rejects 41+ char runs.
-export const AWS_SECRET_ASSIGNMENT =
+const AWS_SECRET_ASSIGNMENT =
   /(aws_secret_access_key\s*[:=]\s*['"]?)([A-Za-z0-9/+=]{40})(?![A-Za-z0-9/+=])/gi
 
 function isCsvLike(text: string): boolean {
@@ -129,8 +129,8 @@ export const PATTERNS: ReadonlyArray<Pattern> = [
   // PEM private-key block (OPENSSH/RSA/DSA/EC/PKCS8/PGP). Require BOTH
   // the BEGIN and END markers — a real key always has both, while
   // documentation that references the format usually shows only the
-  // BEGIN line. This keeps reference prose silent. Symmetric with
-  // sanitize.ts's PRIVATE_KEY_BLOCK regex.
+  // BEGIN line. This keeps reference prose silent. Same regex as
+  // hometown-core's pem.private_key_block.
   {
     id: 'private-key-block',
     priority: 10,
