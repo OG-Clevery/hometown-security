@@ -1,6 +1,6 @@
 # Extension on `hometown-core` (Step 2) — Implementation Plan
 
-> **Status:** REV 2, approved 2026-11-15. The founder approved step 2, **specific placeholders** (E1), the +4.6 KB bundle (E2), and both review decisions (E6, E7). Task 1 shipped as `4fbfcc3`.
+> **Status:** COMPLETE 2026-11-15 (REV 2, approved). The founder approved step 2, **specific placeholders** (E1), the +4.6 KB bundle (E2), and both review decisions (E6, E7). Task 1 shipped as `4fbfcc3`.
 > **Predecessor:** [hometown-core pattern port](./2026-11-15-hometown-core-pattern-port.md), complete at `989661b`.
 > **Scope:** the extension's **redaction** moves to `hometown-core`, and the duplicate redaction code is deleted. **Detection/scoring stays in the extension** (see E3); moving it is step 3 and needs its own design doc.
 
@@ -135,12 +135,12 @@ Halt and ask before:
 
 ## 6. Acceptance criteria
 
-- [ ] Extension resolves core from source; verify passes with no `hometown-core/dist` (Task 1)
-- [ ] No **Core:** qualifiers left except the reworded AWS note; clipboard/heuristics/sanitization specs show specific placeholders (Task 2)
-- [ ] Extension detection uses the E3 rules; FP-corpus gates hold (Task 3)
-- [ ] `heuristics/sanitize.ts` deleted; `content.ts` imports core; e2e asserts `[REDACTED_ANTHROPIC_KEY]`; consent-parity test passes (Task 4)
-- [ ] Bundle growth reported (expected ≈ +4.6 KB content script)
-- [ ] `pnpm verify` green and pushed after every commit
+- [x] Extension resolves core from source; verify passes with no `hometown-core/dist` (`4fbfcc3`)
+- [x] No **Core:** qualifiers left; clipboard/heuristics/sanitization specs show specific placeholders (`edbca59`, `7454639`)
+- [x] Extension detection uses the E3 rules; FP-corpus gates hold: SAFE FP 0%, SENSITIVE recall 100%, AMBIGUOUS 0% (`7454639`)
+- [x] `heuristics/sanitize.ts` deleted; `content.ts` imports core; e2e asserts `[REDACTED_ANTHROPIC_KEY]`; consent-parity test passes (`9468c0e`)
+- [x] Bundle growth reported: content script 13.6 → 18.3 KB (+4.8 KB)
+- [x] `pnpm verify` green and pushed after every commit. E6/E7 shipped as `85d15bf` / `723d733`
 
 ## 7. Risks
 

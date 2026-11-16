@@ -8,14 +8,15 @@ Zero-cloud, edge-first, deterministic browser security.
 - ✅ Phase 1 — monorepo scaffold + spec system
 - ✅ Phase 2 — extension MVP (Session Anchor + HomeTown Clipboard + Popup UI)
 - ✅ hometown-core — shared redaction engine: 25 patterns (24 default + 1 strict-only) covering 23 categories
-- ⏳ Extension → hometown-core migration (step 2 of `docs/superpowers/plans/2026-11-15-hometown-core-pattern-port.md`)
+- ✅ Extension redacts via hometown-core with category placeholders (step 2)
+- ⏳ Step 3: a `detect()` API in core, so extension detection stops duplicating patterns (needs a design doc)
 - ⏳ HomeTown Proxy (planned)
 - ⏳ Phase 3 — Rust daemon (gated by founder approval)
 
 ## Verification (2026-11-15)
-- Extension: 157 unit tests + 22 Playwright e2e tests
-- hometown-core: 902 tests (per-pattern, pairwise idempotency, labeled corpus, hard-rule invariants, 50 KB performance)
-- Bundle: ~27 KB of JS across background, content, content-anchor, popup
+- Extension: 201 unit tests + 22 Playwright e2e tests
+- hometown-core: 906 tests (per-pattern, pairwise idempotency, labeled corpus, hard-rule invariants, 50 KB performance)
+- Bundle: ~31 KB of JS across background, content (18.3 KB, including core), content-anchor, popup
 - Manifest permissions: `storage`, `tabs`, `webNavigation`, `notifications`, `scripting`; `optional_host_permissions: ['https://*/*']` is a capability declaration only, granted per host by the user (CLAUDE.md §10)
 - Content scripts scoped to canonical domain lists plus user-added watched hosts
 - Verify: `pnpm verify && pnpm build`
