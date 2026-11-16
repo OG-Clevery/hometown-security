@@ -25,10 +25,18 @@ function adjustedLength(gap: string): number {
   return gap.length + gap.split(PLACEHOLDERS.AWS_SECRET).length * SHRINK - SHRINK
 }
 
+// Adjusted distance >= raw distance, so an anchor that qualifies is always
+// within WINDOW raw chars. Scan only that slice (O(window) per candidate,
+// not O(input)). The extra MARGIN keeps the anchor's lookbehind
+// ("[REDACTED_" is 10 chars) and \b context inside the slice.
+const MARGIN = 16
+
 function nearAnchor(match: string, { offset, input }: MatchContext): boolean {
   const end = offset + match.length
-  for (const a of input.matchAll(ANCHOR)) {
-    const aStart = a.index
+  const lo = Math.max(0, offset - WINDOW - MARGIN)
+  const region = input.slice(lo, Math.min(input.length, end + WINDOW + MARGIN))
+  for (const a of region.matchAll(ANCHOR)) {
+    const aStart = lo + a.index
     const aEnd = aStart + a[0].length
     if (aStart <= offset && adjustedLength(input.slice(aStart, offset)) <= WINDOW) return true
     if (aEnd >= end && adjustedLength(input.slice(end, aEnd)) <= WINDOW) return true
