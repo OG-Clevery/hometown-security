@@ -173,13 +173,9 @@ persistent-behavioral-state pattern explicitly rejected by
 ---
 
 ## Sanitization
-Performed by the sanitization engine
+Performed by `sanitize()` from `packages/hometown-core`
 (see [heuristics.md](./heuristics.md) §Sanitization). Replacement tokens:
-
-- API keys, vendor credentials, PEM private keys, and DB connection
-  strings with embedded credentials → `[REDACTED_API_KEY]`
-- Bulk email lists → `[REDACTED_EMAIL_LIST]`
-- Financial / SSN / card / routing data → `[REDACTED_FINANCIAL_DATA]`
+one fixed placeholder per category, `[REDACTED_<CATEGORY>]`, from `hometown-core`'s `PLACEHOLDERS` (e.g. `[REDACTED_ANTHROPIC_KEY]`, `[REDACTED_DB_URI]`, `[REDACTED_PRIVATE_KEY]`, `[REDACTED_SECRET]`, `[REDACTED_SSN]`, `[REDACTED_CREDIT_CARD]`, `[REDACTED_ROUTING_NUMBER]`, `[REDACTED_EMAIL_LIST]`). Each entry in [detection_patterns.md](./detection_patterns.md) names its placeholder. Changed 2026-11-15 from three generic tokens (`[REDACTED_API_KEY]`, `[REDACTED_FINANCIAL_DATA]`, `[REDACTED_EMAIL_LIST]`), so the AI receiving a sanitized paste still knows what kind of value was removed.
 
 Surrounding non-sensitive content is preserved exactly. Sanitization is
 idempotent: `sanitize(sanitize(x)) === sanitize(x)`. Placeholder

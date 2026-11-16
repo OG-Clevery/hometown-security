@@ -7,6 +7,9 @@
 
 ---
 
+## Where these run
+The sanitizer is `sanitize()` in `packages/hometown-core`. Its own suite covers every pattern, pairwise idempotency and the labeled corpus. The extension keeps S1–S10 as contract tests of what its "Remove sensitive data & paste" path produces. Placeholders are referenced through `PLACEHOLDERS`, not hard-coded (Playwright e2e specs excepted, because they resolve the built extension).
+
 ## Core Constraint
 Sanitization must replace sensitive tokens **without** corrupting surrounding structure (whitespace, CSV boundaries, markdown, code fences, unicode).
 
@@ -16,20 +19,20 @@ Sanitization must replace sensitive tokens **without** corrupting surrounding st
 
 ### S1. CSV Structural Integrity
 - **Input:** `id,name,api_key,status\n1,Stephen,sk-ant-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,active`
-- **Expected:** `id,name,api_key,status\n1,Stephen,[REDACTED_API_KEY],active`
+- **Expected:** `id,name,api_key,status\n1,Stephen,[REDACTED_ANTHROPIC_KEY],active`
 
 ### S2. Sentence Boundary Integrity
 - **Input:** `Please use key sk-ant-AAAA...(90 chars total)... to authenticate.`
-- **Expected:** `Please use key [REDACTED_API_KEY] to authenticate.`
+- **Expected:** `Please use key [REDACTED_ANTHROPIC_KEY] to authenticate.`
 
 ### S3. Idempotency
-- **Input:** text already containing `[REDACTED_API_KEY]`
-- **Expected:** exact same string returned, no nested wrapping (e.g., NOT `[REDACTED_API_KEY[REDACTED_API_KEY]]`)
+- **Input:** text already containing `[REDACTED_ANTHROPIC_KEY]`
+- **Expected:** exact same string returned, no nested wrapping (e.g., NOT `[REDACTED_ANTHROPIC_KEY[REDACTED_ANTHROPIC_KEY]]`)
 
 ### S4. Mixed Content Preservation
 - **Input:** paragraph containing API key + bulk email list (5+ emails) + plain prose
 - **Expected:**
-  - Key → `[REDACTED_API_KEY]`
+  - Key → `[REDACTED_ANTHROPIC_KEY]`
   - Emails → `[REDACTED_EMAIL_LIST]` (consolidated single token)
   - Plain prose preserved verbatim, character-for-character
 
@@ -51,7 +54,7 @@ Sanitization must replace sensitive tokens **without** corrupting surrounding st
 
 ### S9. SSN Redaction
 - **Input:** `Customer SSN: 123-45-6789, please verify.`
-- **Expected:** `Customer SSN: [REDACTED_FINANCIAL_DATA], please verify.`
+- **Expected:** `Customer SSN: [REDACTED_SSN], please verify.`
 
 ### S10. Determinism
 - **Input:** same string, sanitized 100 times

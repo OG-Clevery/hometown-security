@@ -39,9 +39,7 @@ The **patterns and weights** themselves live in [detection_patterns.md](./detect
 - **Structure-preserving** — whitespace, CSV boundaries, markdown, code fences, unicode must be preserved exactly
 
 ### Replacement Tokens
-- API tokens → `[REDACTED_API_KEY]`
-- Bulk email lists → `[REDACTED_EMAIL_LIST]`
-- Financial / SSN / card / routing → `[REDACTED_FINANCIAL_DATA]`
+Implemented by `sanitize()` in `packages/hometown-core` (the extension's "Remove sensitive data & paste" path calls it): one fixed placeholder per category, `[REDACTED_<CATEGORY>]`, from `hometown-core`'s `PLACEHOLDERS` (e.g. `[REDACTED_ANTHROPIC_KEY]`, `[REDACTED_DB_URI]`, `[REDACTED_PRIVATE_KEY]`, `[REDACTED_SECRET]`, `[REDACTED_SSN]`, `[REDACTED_CREDIT_CARD]`, `[REDACTED_ROUTING_NUMBER]`, `[REDACTED_EMAIL_LIST]`). Each entry in [detection_patterns.md](./detection_patterns.md) names its placeholder. Changed 2026-11-15 from three generic tokens (`[REDACTED_API_KEY]`, `[REDACTED_FINANCIAL_DATA]`, `[REDACTED_EMAIL_LIST]`), so the AI receiving a sanitized paste still knows what kind of value was removed.
 
 ### Rules
 - Never store raw clipboard data
