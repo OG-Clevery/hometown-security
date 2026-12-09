@@ -8,7 +8,7 @@
 //   ambiguous  → score < threshold (UI NEVER fires — hard invariant per
 //                docs/specs/ux_philosophy.md; uncertainty → silence)
 //
-// Acceptance gates (matching the plan in C:\Users\stefo\.claude\plans):
+// Acceptance gates (matching the original FP-corpus plan):
 //   SAFE FP rate         ≤ 2%
 //   SENSITIVE recall     ≥ 95%
 //   AMBIGUOUS escalation = 0% (zero tolerance)
